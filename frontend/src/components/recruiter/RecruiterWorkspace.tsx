@@ -1653,7 +1653,7 @@ export function RecruiterWorkspace() {
         setError(
           err instanceof Error
             ? err.message
-            : "Unable to query candidate records from SkillProof API."
+            : "Unable to query candidate records from Fennec AI API."
         );
         setIsLoading(false);
       });

@@ -1192,7 +1192,7 @@ export function UniversityWorkspace() {
         setError(
           err instanceof Error
             ? err.message
-            : "Unable to load curriculum gap telemetry from SkillProof API."
+            : "Unable to load curriculum gap telemetry from Fennec AI API."
         );
         setIsLoading(false);
       });

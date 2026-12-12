@@ -487,7 +487,7 @@ function StudentHiringDrivesPanel({
       if (!cleaned) {
         setFeedback({
           tone: "warning",
-          text: "Enter a Hiring Drive invite code (e.g., SP-8F3A2C or APEX-AI26).",
+          text: "Enter a Hiring Drive invite code (e.g., FNC-84K2 or APEX-AI26).",
         });
         return;
       }
@@ -578,7 +578,7 @@ function StudentHiringDrivesPanel({
               type="text"
               value={inviteCodeInput}
               onChange={(e) => setInviteCodeInput(e.target.value.toUpperCase())}
-              placeholder="Enter invite code (e.g. SP-8F3A2C or APEX-AI26)"
+              placeholder="Enter invite code (e.g. FNC-84K2 or APEX-AI26)"
               maxLength={32}
               className="h-11 w-full rounded-xl border border-[#DED6F0] bg-[#F7F4FC] px-4 font-mono text-sm font-semibold uppercase tracking-wider text-primary placeholder:font-sans placeholder:text-xs placeholder:font-normal placeholder:tracking-normal placeholder:normal-case placeholder:text-muted focus:border-[#6D28D9] focus:bg-white focus:outline-none"
             />
@@ -854,7 +854,7 @@ export function StudentWorkspace() {
         setCandidatesError(
           err instanceof Error
             ? err.message
-            : "Unable to load candidate list from SkillProof API."
+            : "Unable to load candidate list from Fennec AI API."
         );
         setCandidatesLoaded(true);
       });

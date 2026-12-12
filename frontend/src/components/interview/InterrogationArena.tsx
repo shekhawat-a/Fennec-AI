@@ -28,6 +28,7 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
+import { FennecLogo } from "@/components/brand/FennecLogo";
 import { getInterviewWsUrl } from "@/lib/api";
 import type {
   InterviewSessionMode,
@@ -1269,7 +1270,7 @@ export function InterrogationArena({
         if (initStage === "intro") {
           const greeting =
             init.greeting_text ||
-            `Hello ${init.candidate_name}, welcome to SkillProof AI. Whenever you are ready, say hello to begin.`;
+            `Hello ${init.candidate_name}, welcome to Fennec AI. Whenever you are ready, say hello to begin.`;
           initialPromptText = greeting;
           beginQuestionPromptTurnRef.current(greeting);
           setActiveSkill(init.target_skill || "Introductory Briefing");
@@ -1279,7 +1280,7 @@ export function InterrogationArena({
             {
               id: `intro-${Date.now()}`,
               speaker: "interrogator",
-              label: "SKILLPROOF AI · INTRODUCTION",
+              label: "FENNEC AI · INTRODUCTION",
               text: greeting,
               attempt: 1,
             },
@@ -1294,7 +1295,7 @@ export function InterrogationArena({
             {
               id: `init-q-${Date.now()}`,
               speaker: "interrogator",
-              label: `SKILLPROOF AI · Q${init.question_index ?? 1}`,
+              label: `FENNEC AI · Q${init.question_index ?? 1}`,
               text: init.question_text,
               attempt: init.attempt_number,
             },
@@ -1336,7 +1337,7 @@ export function InterrogationArena({
           {
             id: `q1-${Date.now()}`,
             speaker: "interrogator",
-            label: `SKILLPROOF AI · Q${q1.question_index}`,
+            label: `FENNEC AI · Q${q1.question_index}`,
             text: q1.question_text,
             attempt: q1.attempt_number ?? 1,
           },
@@ -1504,7 +1505,7 @@ export function InterrogationArena({
             {
               id: `followup-${Date.now()}`,
               speaker: "interrogator",
-              label: `SKILLPROOF AI · Q${questionIndexRef.current}`,
+              label: `FENNEC AI · Q${questionIndexRef.current}`,
               text: nextPromptText,
               attempt: 2,
             },
@@ -1539,7 +1540,7 @@ export function InterrogationArena({
             {
               id: `next-q-${Date.now()}-${nq.question_index}`,
               speaker: "interrogator",
-              label: `SKILLPROOF AI · Q${nq.question_index}`,
+              label: `FENNEC AI · Q${nq.question_index}`,
               text: nq.question_text,
               attempt: 1,
             },
@@ -1670,7 +1671,7 @@ export function InterrogationArena({
       if (!isCurrentSocket() || intentionalClose) return;
       setIsWsOpen(false);
       setFatalError(
-        "WebSocket connection interrupted. Ensure the SkillProof FastAPI backend is running."
+        "WebSocket connection interrupted. Ensure the Fennec AI backend is running."
       );
       setStatus("error");
       setIsGeneratingVoice(false);
@@ -2064,7 +2065,7 @@ export function InterrogationArena({
           }
           message={
             fatalError ||
-            "Lost connection to the SkillProof WebSocket interrogation engine."
+            "Lost connection to the Fennec AI interview engine."
           }
           onRetry={
             isPolicyRejected
@@ -2494,9 +2495,9 @@ export function InterrogationArena({
 
       {/* Dual-Tile Studio Stage (Responsive 2-Column on Desktop / Stacked on Mobile) */}
       <div className="relative grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left/Main Tile: SkillProof AI Interviewer Orb */}
+        {/* Left/Main Tile: Fennec AI Interviewer Orb */}
         <section
-          aria-label="SkillProof AI Interviewer"
+          aria-label="Fennec AI Interviewer"
           className="obsidian-studio-banner relative flex min-h-[320px] flex-col items-center justify-between overflow-hidden rounded-2xl border border-[#261E38] bg-[#0B0714] p-6 text-white shadow-xl lg:col-span-7 lg:min-h-[370px]"
         >
           <div
@@ -2510,8 +2511,12 @@ export function InterrogationArena({
 
           <div className="relative z-10 flex w-full items-center justify-between">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md">
-              <span className="h-2 w-2 rounded-full bg-[#FF7139]" />
-              <span>SkillProof AI</span>
+              <FennecLogo
+                size={18}
+                showWordmark
+                showAiTag
+                className="text-white"
+              />
             </span>
 
             <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E9E2F8]">

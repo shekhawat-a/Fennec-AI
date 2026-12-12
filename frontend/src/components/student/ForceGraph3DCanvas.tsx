@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import * as THREE from "three";
+import { useReducedMotion } from "framer-motion";
 import ForceGraph3D, {
   type ForceGraphMethods,
   type LinkObject,
@@ -51,19 +52,11 @@ export interface ForceGraph3DCanvasProps {
 interface StudioPalette {
   background: string;
   fogColor: string;
-  tierCoreHex: number;
-  tier1Hex: number;
-  tier2Hex: number;
-  gridAxisOpacity: number;
-  tierLabelBg: string;
-  tierLabelBorder: string;
-  tierLabelFg: string;
   candidate: string;
   candidateRing: string;
   category: string;
   categoryEdge: string;
   verified: string;
-  verifiedHalo: string;
   unverified: string;
   unverifiedEdge: string;
   project: string;
@@ -81,25 +74,17 @@ interface StudioPalette {
 const STUDIO_DARK_PALETTE: StudioPalette = {
   background: "rgba(0,0,0,0)",
   fogColor: "#160B2B",
-  tierCoreHex: 0xff5c1c,
-  tier1Hex: 0x8b5cf6,
-  tier2Hex: 0x10b981,
-  gridAxisOpacity: 0.1,
-  tierLabelBg: "rgba(15, 10, 26, 0.72)",
-  tierLabelBorder: "rgba(167, 139, 250, 0.25)",
-  tierLabelFg: "rgba(212, 203, 232, 0.85)",
   candidate: "#FF5C1C",
   candidateRing: "#FDBA74",
-  category: "#64748B",
-  categoryEdge: "#CBD5E1",
+  category: "#818CF8",
+  categoryEdge: "#C7D2FE",
   verified: "#10B981",
-  verifiedHalo: "#6EE7B7",
   unverified: "#F59E0B",
   unverifiedEdge: "#FBBF24",
-  project: "#6D28D9",
+  project: "#8B5CF6",
   projectEdge: "#C4B5FD",
   dimmed: "#4C4462",
-  linkDefault: "rgba(196, 181, 253, 0.24)",
+  linkDefault: "rgba(196, 181, 253, 0.18)",
   linkActive: "rgba(250, 248, 255, 0.94)",
   linkDimmed: "rgba(157, 145, 184, 0.08)",
   particle: "#34D399",
@@ -111,25 +96,17 @@ const STUDIO_DARK_PALETTE: StudioPalette = {
 const STUDIO_LIGHT_PALETTE: StudioPalette = {
   background: "rgba(0,0,0,0)",
   fogColor: "#F3EEFB",
-  tierCoreHex: 0xff5c1c,
-  tier1Hex: 0x6d28d9,
-  tier2Hex: 0x059669,
-  gridAxisOpacity: 0.09,
-  tierLabelBg: "rgba(255, 255, 255, 0.82)",
-  tierLabelBorder: "rgba(109, 40, 217, 0.22)",
-  tierLabelFg: "#4A4358",
   candidate: "#FF5C1C",
   candidateRing: "#EA580C",
-  category: "#64748B",
-  categoryEdge: "#334155",
+  category: "#818CF8",
+  categoryEdge: "#4338CA",
   verified: "#059669",
-  verifiedHalo: "#10B981",
   unverified: "#D97706",
   unverifiedEdge: "#B45309",
   project: "#6D28D9",
   projectEdge: "#C4B5FD",
   dimmed: "#9D95AE",
-  linkDefault: "rgba(33, 17, 56, 0.20)",
+  linkDefault: "rgba(33, 17, 56, 0.18)",
   linkActive: "rgba(109, 40, 217, 0.90)",
   linkDimmed: "rgba(33, 17, 56, 0.07)",
   particle: "#059669",
@@ -166,12 +143,23 @@ function getSemanticNodeColor(node: GraphNode, palette: StudioPalette): string {
   return node.is_verified ? palette.verified : palette.unverified;
 }
 
+function multiplyColorAlpha(color: string, factor: number): string {
+  const match = color.match(/rgba?\(([^)]+)\)/);
+  if (!match) return color;
+  const values = match[1].split(",").map((value) => value.trim());
+  const alpha = values.length === 4 ? Number(values[3]) : 1;
+  return `rgba(${values.slice(0, 3).join(", ")}, ${Math.max(
+    0,
+    Math.min(1, alpha * factor)
+  )})`;
+}
+
 function computeBaseScale(node: GraphNode): number {
-  if (node.group === "candidate") return 7.6;
-  if (node.group === "project") return 5.4;
-  if (node.group === "category") return 4.6;
+  if (node.group === "candidate") return 5.4;
+  if (node.group === "project") return 4.0;
+  if (node.group === "category") return 3.5;
   const rawVal = typeof node.val === "number" && node.val > 0 ? node.val : 4;
-  return Math.max(3.6, Math.min(6.2, rawVal * 0.85));
+  return Math.max(2.7, Math.min(4.5, rawVal * 0.62));
 }
 
 // Client-only WebGL probe with instant context release
@@ -254,7 +242,6 @@ interface StudioResourceBundle {
     projectOcta: THREE.BufferGeometry;
     projectEdges: THREE.BufferGeometry;
     verifiedSphere: THREE.BufferGeometry;
-    verifiedHalo: THREE.BufferGeometry;
     unverifiedGlass: THREE.BufferGeometry;
     unverifiedEdges: THREE.BufferGeometry;
     categoryHex: THREE.BufferGeometry;
@@ -266,7 +253,6 @@ interface StudioResourceBundle {
     projectSolid: MaterialPair;
     projectEdge: MaterialPair;
     verifiedSphere: MaterialPair;
-    verifiedHalo: MaterialPair;
     unverifiedGlass: MaterialPair;
     unverifiedEdge: MaterialPair;
     categorySolid: MaterialPair;
@@ -280,14 +266,13 @@ function createStudioResourceBundle(
   isDark: boolean
 ): StudioResourceBundle {
   const candidateCore = new THREE.IcosahedronGeometry(1, 0);
-  const candidateRingOuter = new THREE.TorusGeometry(1.56, 0.055, 12, 48);
-  const candidateRingInner = new THREE.TorusGeometry(1.32, 0.04, 10, 40);
+  const candidateRingOuter = new THREE.TorusGeometry(1.28, 0.028, 8, 40);
+  const candidateRingInner = new THREE.TorusGeometry(1.12, 0.022, 8, 36);
 
   const projectOcta = new THREE.OctahedronGeometry(1, 0);
   const projectEdges = new THREE.EdgesGeometry(projectOcta);
 
   const verifiedSphere = new THREE.SphereGeometry(1, 28, 28);
-  const verifiedHalo = new THREE.TorusGeometry(1.42, 0.052, 12, 48);
 
   const unverifiedGlass = new THREE.SphereGeometry(1, 20, 20);
   const unverifiedWireSphere = new THREE.IcosahedronGeometry(1.06, 1);
@@ -355,14 +340,6 @@ function createStudioResourceBundle(
     clearcoat: 1.0,
     clearcoatRoughness: 0.12,
   });
-  const verifiedHaloActive = new THREE.MeshStandardMaterial({
-    color: palette.verifiedHalo,
-    emissive: palette.verified,
-    emissiveIntensity: isDark ? 0.25 : 0.12,
-    metalness: 0.78,
-    roughness: 0.16,
-  });
-
   const unverifiedGlassActive = new THREE.MeshPhysicalMaterial({
     color: palette.unverified,
     metalness: 0.05,
@@ -409,10 +386,6 @@ function createStudioResourceBundle(
       active: verifiedSphereActive,
       dimmed: makeDimMat(palette.dimmed, 0.18),
     },
-    verifiedHalo: {
-      active: verifiedHaloActive,
-      dimmed: makeDimMat(palette.dimmed, 0.14),
-    },
     unverifiedGlass: {
       active: unverifiedGlassActive,
       dimmed: makeDimMat(palette.dimmed, 0.12),
@@ -438,7 +411,6 @@ function createStudioResourceBundle(
     projectOcta,
     projectEdges,
     verifiedSphere,
-    verifiedHalo,
     unverifiedGlass,
     unverifiedEdges,
     categoryHex,
@@ -471,12 +443,12 @@ function createRetinaLabelSprite(
 } {
   const truncated = label.length > 26 ? `${label.slice(0, 24)}…` : label;
   const dpr = 2;
-  const padX = 18;
-  const heightPx = Math.round(fontPx * 2.1);
+  const padX = 14;
+  const heightPx = Math.round(fontPx * 1.75);
 
   const canvas = document.createElement("canvas");
   const measureCtx = canvas.getContext("2d");
-  const fontSpec = `700 ${fontPx}px "Plus Jakarta Sans", Inter, system-ui, sans-serif`;
+  const fontSpec = `500 ${fontPx}px Inter, system-ui, sans-serif`;
   let textW = truncated.length * 13;
   if (measureCtx) {
     measureCtx.font = fontSpec;
@@ -497,13 +469,13 @@ function createRetinaLabelSprite(
     ctx.roundRect(1, 1, widthPx - 2, heightPx - 2, r - 1);
     ctx.fillStyle = bgColor;
     ctx.fill();
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.2;
     ctx.strokeStyle = borderColor;
     ctx.stroke();
 
     if (hasDot) {
       ctx.beginPath();
-      ctx.arc(padX + 4, heightPx / 2, 5.2, 0, Math.PI * 2);
+      ctx.arc(padX + 3, heightPx / 2, 4.2, 0, Math.PI * 2);
       ctx.fillStyle = dotColor;
       ctx.fill();
     }
@@ -511,7 +483,7 @@ function createRetinaLabelSprite(
     ctx.font = fontSpec;
     ctx.fillStyle = textColor;
     ctx.textBaseline = "middle";
-    ctx.fillText(truncated, padX + (hasDot ? 18 : 0), heightPx / 2 + 0.5);
+    ctx.fillText(truncated, padX + (hasDot ? 14 : 0), heightPx / 2 + 0.5);
   }
 
   const texture = new THREE.CanvasTexture(canvas);
@@ -537,7 +509,12 @@ interface NodeVisualRecord {
   node: GraphNode;
   group: THREE.Group;
   baseScale: number;
-  parts: Array<{ obj: THREE.Mesh | THREE.LineSegments; pair: MaterialPair }>;
+  parts: Array<{
+    obj: THREE.Mesh | THREE.LineSegments;
+    pair: MaterialPair;
+    active: THREE.Material;
+    dimmed: THREE.Material;
+  }>;
   sprite: THREE.Sprite;
   aspect: number;
 }
@@ -549,6 +526,7 @@ interface ForceGraph3DInnerProps {
   palette: StudioPalette;
   isDark: boolean;
   autoOrbit: boolean;
+  reducedMotion: boolean;
   hasSelectionOrHover: boolean;
   gyroRingsRef: React.MutableRefObject<
     Array<{ ringA: THREE.Object3D; ringB: THREE.Object3D }>
@@ -590,6 +568,7 @@ function ForceGraph3DInner({
   palette,
   isDark,
   autoOrbit,
+  reducedMotion,
   hasSelectionOrHover,
   gyroRingsRef,
   graphData,
@@ -601,11 +580,12 @@ function ForceGraph3DInner({
   const autoOrbitConfigRef = React.useRef({
     autoOrbit,
     hasSelectionOrHover,
+    reducedMotion,
   });
 
   React.useEffect(() => {
-    autoOrbitConfigRef.current = { autoOrbit, hasSelectionOrHover };
-  }, [autoOrbit, hasSelectionOrHover]);
+    autoOrbitConfigRef.current = { autoOrbit, hasSelectionOrHover, reducedMotion };
+  }, [autoOrbit, hasSelectionOrHover, reducedMotion]);
 
   // Configure 3-tier custom radial d3-force when graphData changes
   React.useEffect(() => {
@@ -615,14 +595,14 @@ function ForceGraph3DInner({
     const chargeForce = fg.d3Force("charge") as
       | { strength?: (val: number) => void; distanceMax?: (d: number) => void }
       | undefined;
-    chargeForce?.strength?.(-230);
-    chargeForce?.distanceMax?.(290);
+    chargeForce?.strength?.(-38);
+    chargeForce?.distanceMax?.(245);
 
     const linkForce = fg.d3Force("link") as
       | { distance?: (val: number) => void; strength?: (val: number) => void }
       | undefined;
-    linkForce?.distance?.(56);
-    linkForce?.strength?.(0.26);
+    linkForce?.distance?.(68);
+    linkForce?.strength?.(0.06);
 
     const radialTierForce = (alpha: number) => {
       const k = alpha * 0.48;
@@ -647,7 +627,7 @@ function ForceGraph3DInner({
     fg.d3ReheatSimulation();
   }, [fgRef, graphData]);
 
-  // Studio 3-point lighting, fog, concentric tier floor rings & cleanup
+  // Studio lighting, spherical orbital arcs, ambient dust & cleanup
   React.useEffect(() => {
     const fg = fgRef.current;
     const renderer = fg?.renderer?.();
@@ -659,6 +639,8 @@ function ForceGraph3DInner({
           dampingFactor?: number;
           autoRotate?: boolean;
           autoRotateSpeed?: number;
+          minPolarAngle?: number;
+          maxPolarAngle?: number;
           addEventListener?: (type: string, listener: () => void) => void;
           removeEventListener?: (type: string, listener: () => void) => void;
         }
@@ -746,104 +728,26 @@ function ForceGraph3DInner({
       envDisposables.push(particleGeo, particleTex, particleMat);
       studioGroup.add(ambientPoints);
 
-      // 3-Tier Concentric Guide Rings + Plinth Floor Glow on horizontal plane (y = -36)
-      const floorGroup = new THREE.Group();
-      floorGroup.position.set(0, -36, 0);
-
-      const plinthTex = createRadialSpriteTexture(
-        isDark ? "rgba(139, 92, 246, 0.9)" : "rgba(109, 40, 217, 0.65)",
-        "rgba(109, 40, 217, 0)",
-        128
-      );
-      const plinthGeo = new THREE.CircleGeometry(185, 64);
-      plinthGeo.rotateX(-Math.PI / 2);
-      const plinthMat = new THREE.MeshBasicMaterial({
-        map: plinthTex,
+      // Three faint, tilted spherical orbital arcs replace the flat tier rings.
+      const arcGeometry = new THREE.TorusGeometry(188, 0.34, 4, 144);
+      const arcMaterial = new THREE.MeshBasicMaterial({
+        color: isDark ? 0xa78bfa : 0x7c3aed,
         transparent: true,
-        opacity: 0.14,
+        opacity: 0.1,
         depthWrite: false,
-        side: THREE.DoubleSide,
       });
-      const plinthDisc = new THREE.Mesh(plinthGeo, plinthMat);
-      plinthDisc.position.set(0, -0.5, 0);
-      envDisposables.push(plinthTex, plinthGeo, plinthMat);
-      floorGroup.add(plinthDisc);
-
-      const tierConfigs = [
-        { radius: 22, color: palette.tierCoreHex, opacity: 0.28, caption: "" },
-        {
-          radius: 76,
-          color: palette.tier1Hex,
-          opacity: isDark ? 0.26 : 0.22,
-          caption: "TIER 1 · PROJECTS & DOMAINS",
-        },
-        {
-          radius: 158,
-          color: palette.tier2Hex,
-          opacity: isDark ? 0.22 : 0.18,
-          caption: "TIER 2 · VERIFIED VS. CLAIMED SKILLS",
-        },
+      envDisposables.push(arcGeometry, arcMaterial);
+      const arcRotations = [
+        [0.18, 0.24, 0.04],
+        [1.12, -0.34, 0.28],
+        [-0.74, 0.82, -0.42],
       ];
-
-      for (const cfg of tierConfigs) {
-        const ringMat = new THREE.LineBasicMaterial({
-          color: cfg.color,
-          transparent: true,
-          opacity: cfg.opacity,
-        });
-        envDisposables.push(ringMat);
-
-        const pts: THREE.Vector3[] = [];
-        const segs = 112;
-        for (let i = 0; i < segs; i += 1) {
-          const theta = (i / segs) * Math.PI * 2;
-          pts.push(
-            new THREE.Vector3(
-              Math.cos(theta) * cfg.radius,
-              0,
-              Math.sin(theta) * cfg.radius
-            )
-          );
-        }
-        const geo = new THREE.BufferGeometry().setFromPoints(pts);
-        envDisposables.push(geo);
-        floorGroup.add(new THREE.LineLoop(geo, ringMat));
-
-        if (cfg.caption) {
-          const badge = createRetinaLabelSprite(
-            cfg.caption,
-            "none",
-            palette.tierLabelBg,
-            palette.tierLabelBorder,
-            palette.tierLabelFg,
-            16
-          );
-          badge.material.depthTest = true;
-          badge.sprite.position.set(0, 2, cfg.radius);
-          badge.sprite.scale.set(badge.aspect * 8.5, 8.5, 1);
-          envDisposables.push(badge.texture, badge.material);
-          floorGroup.add(badge.sprite);
-        }
+      for (const [rx, ry, rz] of arcRotations) {
+        const arc = new THREE.Mesh(arcGeometry, arcMaterial);
+        arc.rotation.set(rx, ry, rz);
+        studioGroup.add(arc);
       }
 
-      const axisMat = new THREE.LineBasicMaterial({
-        color: palette.tier1Hex,
-        transparent: true,
-        opacity: palette.gridAxisOpacity,
-      });
-      envDisposables.push(axisMat);
-
-      const axisPts = [
-        new THREE.Vector3(-195, 0, 0),
-        new THREE.Vector3(195, 0, 0),
-        new THREE.Vector3(0, 0, -195),
-        new THREE.Vector3(0, 0, 195),
-      ];
-      const axisGeo = new THREE.BufferGeometry().setFromPoints(axisPts);
-      envDisposables.push(axisGeo);
-      floorGroup.add(new THREE.LineSegments(axisGeo, axisMat));
-
-      studioGroup.add(floorGroup);
       scene.add(studioGroup);
       scene.fog = new THREE.FogExp2(palette.fogColor, 0.0012);
     }
@@ -858,6 +762,7 @@ function ForceGraph3DInner({
         cfg.autoOrbit &&
         !cfg.hasSelectionOrHover &&
         !isUserInteractingRef.current &&
+        !cfg.reducedMotion &&
         !reduced;
     };
 
@@ -884,21 +789,36 @@ function ForceGraph3DInner({
       ctrl.enableDamping = true;
       ctrl.dampingFactor = 0.08;
       ctrl.autoRotateSpeed = 0.5;
+      ctrl.minPolarAngle = 0.015;
+      ctrl.maxPolarAngle = Math.PI - 0.015;
       ctrl.addEventListener?.("start", handleControlStart);
       ctrl.addEventListener?.("end", handleControlEnd);
       syncAutoRotate();
     }
 
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
     let gyroRaf = 0;
     let prevTs = performance.now();
+    const camera = fg?.camera() as THREE.PerspectiveCamera | undefined;
+    let orbitBaseY: number | null = null;
 
     const animateGyros = (now: number) => {
       const dt = Math.min(0.05, (now - prevTs) / 1000);
       prevTs = now;
-      if (!reducedMotion) {
+      const orbitConfig = autoOrbitConfigRef.current;
+      const shouldAnimateOrbit =
+        !orbitConfig.reducedMotion &&
+        orbitConfig.autoOrbit &&
+        !orbitConfig.hasSelectionOrHover &&
+        !isUserInteractingRef.current;
+      if (shouldAnimateOrbit) {
+        if (camera) {
+          if (orbitBaseY === null) orbitBaseY = camera.position.y;
+          camera.position.y =
+            orbitBaseY +
+            Math.sin(now * 0.00016) *
+              Math.max(1, camera.position.length()) *
+              0.035;
+        }
         if (ambientPoints) {
           ambientPoints.rotation.y += dt * 0.015;
         }
@@ -908,6 +828,8 @@ function ForceGraph3DInner({
           pair.ringB.rotation.y -= dt * 0.62;
           pair.ringB.rotation.z -= dt * 0.18;
         }
+      } else if (camera) {
+        orbitBaseY = camera.position.y;
       }
       gyroRaf = window.requestAnimationFrame(animateGyros);
     };
@@ -946,16 +868,16 @@ function ForceGraph3DInner({
       | { autoRotate?: boolean; autoRotateSpeed?: number }
       | undefined;
     if (!ctrl) return;
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+    const reduced =
+      reducedMotion ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     ctrl.autoRotateSpeed = 0.5;
     ctrl.autoRotate =
       autoOrbit &&
       !hasSelectionOrHover &&
       !isUserInteractingRef.current &&
       !reduced;
-  }, [fgRef, autoOrbit, hasSelectionOrHover]);
+  }, [fgRef, autoOrbit, hasSelectionOrHover, reducedMotion]);
 
   return <ForceGraph3D ref={fgRef} {...props} />;
 }
@@ -974,6 +896,7 @@ export function ForceGraph3DCanvas({
   studioTheme = "dark",
   autoOrbit = true,
 }: ForceGraph3DCanvasProps) {
+  const reducedMotion = Boolean(useReducedMotion());
   const isDark = studioTheme === "dark";
   const palette = isDark ? STUDIO_DARK_PALETTE : STUDIO_LIGHT_PALETTE;
 
@@ -986,6 +909,10 @@ export function ForceGraph3DCanvas({
 
   const nodeVisualsRef = React.useRef<Map<string, NodeVisualRecord>>(new Map());
   const spriteDisposablesRef = React.useRef<Array<{ dispose: () => void }>>([]);
+  const linkDepthVectorsRef = React.useRef({
+    direction: new THREE.Vector3(),
+    midpoint: new THREE.Vector3(),
+  });
   const gyroRingsRef = React.useRef<
     Array<{ ringA: THREE.Object3D; ringB: THREE.Object3D }>
   >([]);
@@ -1023,6 +950,12 @@ export function ForceGraph3DCanvas({
   }, [resourceBundle]);
 
   const clearSpriteDisposables = React.useCallback(() => {
+    nodeVisualsRef.current.forEach((record) => {
+      record.parts.forEach((part) => {
+        part.active.dispose();
+        part.dimmed.dispose();
+      });
+    });
     spriteDisposablesRef.current.forEach((d) => d.dispose());
     spriteDisposablesRef.current = [];
     nodeVisualsRef.current.clear();
@@ -1111,6 +1044,10 @@ export function ForceGraph3DCanvas({
       nodeById: rawMap,
     };
   }, [nodes, links, legendFilter]);
+  const forceNodeById = React.useMemo(
+    () => new Map(graphData.nodes.map((node) => [node.id, node])),
+    [graphData]
+  );
 
   React.useEffect(() => {
     return () => {
@@ -1139,7 +1076,7 @@ export function ForceGraph3DCanvas({
       const y = typeof node.y === "number" ? node.y : 0;
       const z = typeof node.z === "number" ? node.z : 0;
       const hypot = Math.hypot(x, y, z);
-      const distance = 115;
+      const distance = 190;
       const targetPos =
         hypot > 1
           ? {
@@ -1267,6 +1204,25 @@ export function ForceGraph3DCanvas({
     [nodeById]
   );
 
+  const getLinkDepthOpacity = React.useCallback(
+    (link: ForceLink) => {
+      const source = forceNodeById.get(getEndpointId(link.source));
+      const target = forceNodeById.get(getEndpointId(link.target));
+      const camera = fgRef.current?.camera();
+      if (!source || !target || !camera) return 1;
+      const { direction, midpoint } = linkDepthVectorsRef.current;
+      camera.getWorldDirection(direction).negate();
+      midpoint.set(
+        ((source.x ?? 0) + (target.x ?? 0)) * 0.5,
+        ((source.y ?? 0) + (target.y ?? 0)) * 0.5,
+        ((source.z ?? 0) + (target.z ?? 0)) * 0.5
+      );
+      const frontness = midpoint.normalize().dot(direction);
+      return frontness < 0 ? 0.28 + 0.22 * (frontness + 1) : 1;
+    },
+    [forceNodeById]
+  );
+
   // Update node materials, scale & Retina Sprite pill labels in-place
   React.useEffect(() => {
     nodeVisualsRef.current.forEach((record, id) => {
@@ -1275,51 +1231,198 @@ export function ForceGraph3DCanvas({
       const isHovered = id === hoveredNodeId;
 
       for (const part of record.parts) {
-        part.obj.material = focused ? part.pair.active : part.pair.dimmed;
+        part.obj.material = focused ? part.active : part.dimmed;
       }
 
       const scaleFactor = isSelected ? 1.28 : isHovered ? 1.18 : 1.0;
       record.group.scale.setScalar(record.baseScale * scaleFactor);
 
-      let showSprite = false;
-      if (focused) {
-        if (labelMode === "all") {
-          showSprite = true;
-        } else if (labelMode === "minimal") {
-          showSprite =
-            record.node.group === "candidate" ||
-            isSelected ||
-            isHovered ||
-            anchorChain.has(id);
-        } else {
-          // "smart": Candidate, Projects, Categories, Verified Skills + Hovered/Selected + Provenance Chain
-          showSprite =
-            record.node.group === "candidate" ||
-            record.node.group === "project" ||
-            record.node.group === "category" ||
-            (record.node.group === "skill" &&
-              record.node.is_verified === true) ||
-            isSelected ||
-            isHovered ||
-            anchorChain.has(id);
-        }
-      }
-
-      record.sprite.visible = showSprite;
-      if (showSprite) {
-        const spriteMat = record.sprite.material as THREE.SpriteMaterial;
-        spriteMat.opacity = isSelected || isHovered ? 1.0 : 0.94;
-      }
+      record.sprite.visible = false;
     });
   }, [
     activeFocusId,
     chainNodes,
-    anchorChain,
     selectedNodeId,
     hoveredNodeId,
-    labelMode,
     isNodeFocused,
     graphData,
+  ]);
+
+  React.useEffect(() => {
+    if (!webglSupported || webglFailed) return;
+    let rafId = 0;
+    const towardCamera = new THREE.Vector3();
+    const worldPosition = new THREE.Vector3();
+    const labelPosition = new THREE.Vector3();
+    const cameraPositionLocal = new THREE.Vector3();
+    const radialDirection = new THREE.Vector3();
+    const occupied: Array<{ left: number; right: number; top: number; bottom: number }> = [];
+    const acceptedLimit = activeFocusId ? 48 : 12;
+    const nodeById = new Map(graphData.nodes.map((node) => [node.id, node]));
+
+    const intersects = (
+      a: { left: number; right: number; top: number; bottom: number },
+      b: { left: number; right: number; top: number; bottom: number }
+    ) =>
+      a.left < b.right &&
+      a.right > b.left &&
+      a.top < b.bottom &&
+      a.bottom > b.top;
+
+    const updateLabels = () => {
+      rafId = window.requestAnimationFrame(updateLabels);
+      const fg = fgRef.current;
+      const camera = fg?.camera();
+      if (!fg || !camera) return;
+
+      camera.updateMatrixWorld();
+      camera.getWorldDirection(towardCamera).negate();
+      const height = dimensions.height;
+      const width = dimensions.width;
+      if (width <= 0 || height <= 0) return;
+      const fov = (camera as THREE.PerspectiveCamera).fov ?? 40;
+      const candidates: Array<{
+        record: NodeVisualRecord;
+        id: string;
+        priority: number;
+        depth: number;
+        frontness: number;
+        rect: { left: number; right: number; top: number; bottom: number };
+      }> = [];
+
+      for (const [id, record] of nodeVisualsRef.current) {
+        const node = nodeById.get(id);
+        if (!node) {
+          record.sprite.visible = false;
+          continue;
+        }
+
+        worldPosition.set(node.x ?? 0, node.y ?? 0, node.z ?? 0);
+        cameraPositionLocal.copy(worldPosition).applyMatrix4(camera.matrixWorldInverse);
+        const depth = -cameraPositionLocal.z;
+        const frontness = radialDirection.copy(worldPosition).normalize().dot(towardCamera);
+        const depthOpacity =
+          frontness < 0 ? 0.28 + 0.22 * (frontness + 1) : 1;
+        const isDimmedByFocus = Boolean(activeFocusId && !chainNodes.has(id));
+        const objectOpacity = depthOpacity * (isDimmedByFocus ? 0.15 : 1);
+        for (const part of record.parts) {
+          const material = part.obj.material as THREE.Material;
+          const baseOpacity = material.userData.graphBaseOpacity;
+          if (typeof baseOpacity === "number") {
+            material.opacity = baseOpacity * objectOpacity;
+          }
+        }
+
+        if (!isNodeFocused(id) || depth <= 0) {
+          record.sprite.visible = false;
+          continue;
+        }
+
+        const selectedOrHovered = id === selectedNodeId || id === hoveredNodeId;
+        const isNeighbor = anchorChain.has(id) && !selectedOrHovered;
+        const isCandidate = node.group === "candidate";
+        const isHub = node.group === "project" || node.group === "category";
+        const isSkill = node.group === "skill";
+        const included =
+          labelMode === "all" ||
+          selectedOrHovered ||
+          isNeighbor ||
+          isCandidate ||
+          (labelMode === "smart" &&
+            (isHub || (isSkill && node.is_verified === true)));
+        if (!included) {
+          record.sprite.visible = false;
+          continue;
+        }
+
+        const priority = selectedOrHovered
+          ? 0
+          : isNeighbor
+            ? 1
+            : isCandidate
+              ? 2
+              : isHub
+                ? 3
+                : 4;
+        if (labelMode === "smart" && frontness < 0 && priority > 1) {
+          record.sprite.visible = false;
+          continue;
+        }
+
+        labelPosition.copy(worldPosition);
+        labelPosition.y += record.baseScale * 1.95 + 3.1;
+        labelPosition.project(camera);
+        const screenX = (labelPosition.x + 1) * width * 0.5;
+        const screenY = (1 - labelPosition.y) * height * 0.5;
+        const pixelsPerWorldUnit =
+          height / (2 * Math.tan((fov * Math.PI) / 360) * depth);
+        const labelWorldHeight = labelMode === "all" ? 13 : 18;
+        const labelWidth = record.aspect * labelWorldHeight * pixelsPerWorldUnit + 10;
+        const labelHeight = labelWorldHeight * pixelsPerWorldUnit + 10;
+        const rect = {
+          left: screenX - labelWidth / 2,
+          right: screenX + labelWidth / 2,
+          top: screenY - labelHeight / 2,
+          bottom: screenY + labelHeight / 2,
+        };
+        if (
+          rect.right < 0 ||
+          rect.left > width ||
+          rect.bottom < 0 ||
+          rect.top > height
+        ) {
+          record.sprite.visible = false;
+          continue;
+        }
+
+        candidates.push({ record, id, priority, depth, frontness, rect });
+      }
+
+      candidates.sort((a, b) => a.priority - b.priority || a.depth - b.depth);
+      occupied.length = 0;
+      let acceptedCount = 0;
+      for (const candidate of candidates) {
+        if (labelMode !== "all" && acceptedCount >= acceptedLimit) {
+          candidate.record.sprite.visible = false;
+          continue;
+        }
+        if (occupied.some((rect) => intersects(rect, candidate.rect))) {
+          candidate.record.sprite.visible = false;
+          continue;
+        }
+        candidate.record.sprite.visible = true;
+        const material = candidate.record.sprite.material as THREE.SpriteMaterial;
+        const labelWorldHeight = labelMode === "all" ? 13 : 18;
+        candidate.record.sprite.scale.set(
+          (candidate.record.aspect * labelWorldHeight) / candidate.record.baseScale,
+          labelWorldHeight / candidate.record.baseScale,
+          1
+        );
+        material.opacity =
+          candidate.priority <= 1
+            ? 1
+            : labelMode === "all" && candidate.frontness < 0
+              ? 0.28 + Math.min(0.22, Math.abs(candidate.frontness) * 0.22)
+              : 1;
+        occupied.push(candidate.rect);
+        acceptedCount += 1;
+      }
+    };
+
+    updateLabels();
+    return () => window.cancelAnimationFrame(rafId);
+  }, [
+    activeFocusId,
+    anchorChain,
+    chainNodes,
+    dimensions,
+    graphData,
+    hoveredNodeId,
+    isNodeFocused,
+    labelMode,
+    selectedNodeId,
+    webglFailed,
+    webglSupported,
   ]);
 
   const buildNodeThreeObject = React.useCallback(
@@ -1335,6 +1438,20 @@ export function ForceGraph3DCanvas({
       group.scale.setScalar(baseScale);
 
       const parts: NodeVisualRecord["parts"] = [];
+      const addPart = (
+        obj: THREE.Mesh | THREE.LineSegments,
+        pair: MaterialPair
+      ) => {
+        const active = pair.active.clone();
+        const dimmed = pair.dimmed.clone();
+        active.transparent = true;
+        active.depthWrite = false;
+        dimmed.transparent = true;
+        dimmed.depthWrite = false;
+        active.userData.graphBaseOpacity = active.opacity;
+        dimmed.userData.graphBaseOpacity = dimmed.opacity;
+        parts.push({ obj, pair, active, dimmed });
+      };
 
       if (node.group === "candidate") {
         const core = new THREE.Mesh(geo.candidateCore, mat.candidateCore.active);
@@ -1353,11 +1470,9 @@ export function ForceGraph3DCanvas({
         ringB.rotation.z = Math.PI * 0.38;
 
         group.add(core, ringA, ringB);
-        parts.push(
-          { obj: core, pair: mat.candidateCore },
-          { obj: ringA, pair: mat.candidateRing },
-          { obj: ringB, pair: mat.candidateRing }
-        );
+        addPart(core, mat.candidateCore);
+        addPart(ringA, mat.candidateRing);
+        addPart(ringB, mat.candidateRing);
         gyroRingsRef.current.push({ ringA, ringB });
       } else if (node.group === "project") {
         const crystal = new THREE.Mesh(geo.projectOcta, mat.projectSolid.active);
@@ -1366,23 +1481,15 @@ export function ForceGraph3DCanvas({
           mat.projectEdge.active
         );
         group.add(crystal, edges);
-        parts.push(
-          { obj: crystal, pair: mat.projectSolid },
-          { obj: edges, pair: mat.projectEdge }
-        );
+        addPart(crystal, mat.projectSolid);
+        addPart(edges, mat.projectEdge);
       } else if (node.group === "skill" && node.is_verified) {
         const sphere = new THREE.Mesh(
           geo.verifiedSphere,
           mat.verifiedSphere.active
         );
-        const halo = new THREE.Mesh(geo.verifiedHalo, mat.verifiedHalo.active);
-        halo.rotation.x = Math.PI * 0.38;
-        halo.rotation.y = Math.PI * 0.14;
-        group.add(sphere, halo);
-        parts.push(
-          { obj: sphere, pair: mat.verifiedSphere },
-          { obj: halo, pair: mat.verifiedHalo }
-        );
+        group.add(sphere);
+        addPart(sphere, mat.verifiedSphere);
       } else if (node.group === "skill") {
         const glass = new THREE.Mesh(
           geo.unverifiedGlass,
@@ -1393,10 +1500,8 @@ export function ForceGraph3DCanvas({
           mat.unverifiedEdge.active
         );
         group.add(glass, wireframe);
-        parts.push(
-          { obj: glass, pair: mat.unverifiedGlass },
-          { obj: wireframe, pair: mat.unverifiedEdge }
-        );
+        addPart(glass, mat.unverifiedGlass);
+        addPart(wireframe, mat.unverifiedEdge);
       } else {
         const hex = new THREE.Mesh(geo.categoryHex, mat.categorySolid.active);
         const hexEdges = new THREE.LineSegments(
@@ -1404,10 +1509,8 @@ export function ForceGraph3DCanvas({
           mat.categoryEdge.active
         );
         group.add(hex, hexEdges);
-        parts.push(
-          { obj: hex, pair: mat.categorySolid },
-          { obj: hexEdges, pair: mat.categoryEdge }
-        );
+        addPart(hex, mat.categorySolid);
+        addPart(hexEdges, mat.categoryEdge);
       }
 
       const dotColor = getSemanticNodeColor(node, palette);
@@ -1505,6 +1608,7 @@ export function ForceGraph3DCanvas({
             palette={palette}
             isDark={isDark}
             autoOrbit={autoOrbit}
+            reducedMotion={reducedMotion}
             hasSelectionOrHover={Boolean(selectedNodeId || hoveredNodeId)}
             gyroRingsRef={gyroRingsRef}
             graphData={graphData}
@@ -1525,16 +1629,21 @@ export function ForceGraph3DCanvas({
               nodeLabel: () => "",
               linkCurvature: 0.14,
               linkColor: (link) => {
-                if (!activeFocusId) return palette.linkDefault;
-                return isLinkFocused(link)
-                  ? palette.linkActive
-                  : palette.linkDimmed;
+                const depthOpacity = getLinkDepthOpacity(link);
+                if (!activeFocusId) {
+                  return multiplyColorAlpha(palette.linkDefault, depthOpacity);
+                }
+                const linkFocused = isLinkFocused(link);
+                return multiplyColorAlpha(
+                  linkFocused ? palette.linkActive : palette.linkDimmed,
+                  depthOpacity * (linkFocused ? 0.9 : 0.15)
+                );
               },
               linkWidth: (link) => {
-                if (!activeFocusId) return 1.15;
-                return isLinkFocused(link) ? 2.6 : 0.45;
+                if (!activeFocusId) return 0.72;
+                return isLinkFocused(link) ? 1.8 : 0.4;
               },
-              linkOpacity: 0.88,
+              linkOpacity: 1,
               linkDirectionalParticles: (link) => {
                 if (activeFocusId) {
                   return isLinkFocused(link) ? 3 : 0;
@@ -1551,7 +1660,10 @@ export function ForceGraph3DCanvas({
               onEngineStop: () => {
                 if (!hasInitialFitRef.current && graphData.nodes.length > 0) {
                   hasInitialFitRef.current = true;
-                  fgRef.current?.zoomToFit(0, 46);
+                  fgRef.current?.zoomToFit(
+                    0,
+                    Math.round(dimensions.height * 0.14)
+                  );
                 }
               },
               onNodeHover: (node) => {

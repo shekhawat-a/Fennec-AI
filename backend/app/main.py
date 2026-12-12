@@ -1,4 +1,4 @@
-"""FastAPI application entrypoint for SkillProof AI Engine."""
+"""FastAPI application entrypoint for Fennec AI."""
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -22,7 +22,12 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="SkillProof AI Engine", version="1.0.0", lifespan=lifespan)
+app = FastAPI(
+    title="Fennec AI",
+    description="Verified engineering intelligence and AI-guided skill interviews.",
+    version="1.0.0",
+    lifespan=lifespan,
+)
 
 # CORS Setup: Allow frontend access during local development and evaluation
 app.add_middleware(
@@ -44,4 +49,4 @@ app.include_router(system_router.router, prefix="/api/system", tags=["System"])
 
 @app.get("/health")
 def health_check():
-    return {"status": "ok", "message": "SkillProof AI Engine is running! 🚀"}
+    return {"status": "ok", "message": "Fennec AI is running! 🚀"}

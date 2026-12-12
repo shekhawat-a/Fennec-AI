@@ -87,7 +87,7 @@ const SPOTLIGHT_SLIDES: RoleSpotlightSlide[] = [
           {
             subheading: "Faster verified engineering shortlisting",
             hero: {
-              label: "SkillProof Commit Graph + Live Voice Audit",
+              label: "Fennec Commit Graph + Live Voice Audit",
               stat: "4.8x",
               pct: 96,
               gradient: HERO_PURPLE_ORANGE,
@@ -109,7 +109,7 @@ const SPOTLIGHT_SLIDES: RoleSpotlightSlide[] = [
           {
             subheading: "Faster recruiter trust with commit provenance alone",
             hero: {
-              label: "SkillProof GitHub Commit & Manifest Graph",
+              label: "Fennec GitHub Commit & Manifest Graph",
               stat: "3.4x",
               pct: 82,
               gradient: HERO_EMERALD_PURPLE,
@@ -137,7 +137,7 @@ const SPOTLIGHT_SLIDES: RoleSpotlightSlide[] = [
           {
             subheading: "Claimed stack coverage backed by inspectable evidence",
             hero: {
-              label: "SkillProof Commit Graph + Live Voice Audit",
+              label: "Fennec Commit Graph + Live Voice Audit",
               stat: "94%",
               pct: 94,
               gradient: HERO_EMERALD_PURPLE,
@@ -159,7 +159,7 @@ const SPOTLIGHT_SLIDES: RoleSpotlightSlide[] = [
           {
             subheading: "Repository-backed technical claims prior to live call",
             hero: {
-              label: "SkillProof GitHub Commit & Manifest Graph",
+              label: "Fennec GitHub Commit & Manifest Graph",
               stat: "78%",
               pct: 78,
               gradient: HERO_EMERALD_PURPLE,
@@ -187,7 +187,7 @@ const SPOTLIGHT_SLIDES: RoleSpotlightSlide[] = [
           {
             subheading: "Honest engineering signal vs AI-generated resume fluff",
             hero: {
-              label: "SkillProof Commit Graph + Live Voice Audit",
+              label: "Fennec Commit Graph + Live Voice Audit",
               stat: "5.2x",
               pct: 98,
               gradient: HERO_PURPLE_ORANGE,
@@ -209,7 +209,7 @@ const SPOTLIGHT_SLIDES: RoleSpotlightSlide[] = [
           {
             subheading: "Authorship verification via commit history & diff inspection",
             hero: {
-              label: "SkillProof GitHub Commit & Manifest Graph",
+              label: "Fennec GitHub Commit & Manifest Graph",
               stat: "3.9x",
               pct: 84,
               gradient: HERO_EMERALD_PURPLE,
@@ -245,7 +245,7 @@ const SPOTLIGHT_SLIDES: RoleSpotlightSlide[] = [
     introCopy:
       "Run company-isolated Hiring Drives with shareable invite codes and per-drive audit policies. Review Integrity Scores, violation timelines, 3-strike alerts, and Double-Down trap reveals.",
     ctaLabel: "Start as Recruiter",
-    benchmarkHeading: "SkillProof Hiring Drives compared to traditional hiring workflows.",
+    benchmarkHeading: "Fennec Hiring Drives compared to traditional hiring workflows.",
     scopes: ["Multi-Tenant Drives", "AI & ML Roles"],
     categories: [
       {
@@ -255,7 +255,7 @@ const SPOTLIGHT_SLIDES: RoleSpotlightSlide[] = [
           {
             subheading: "Higher verified signal per engineering interview hour",
             hero: {
-              label: "SkillProof Commit Graph + Live Voice Audit",
+              label: "Fennec Commit Graph + Live Voice Audit",
               stat: "96%",
               pct: 96,
               gradient: HERO_PURPLE_ORANGE,
@@ -277,7 +277,7 @@ const SPOTLIGHT_SLIDES: RoleSpotlightSlide[] = [
           {
             subheading: "Verified PyTorch, RAG, and production ML architecture proof",
             hero: {
-              label: "SkillProof Commit Graph + Live Voice Audit",
+              label: "Fennec Commit Graph + Live Voice Audit",
               stat: "94%",
               pct: 94,
               gradient: HERO_EMERALD_PURPLE,
@@ -305,7 +305,7 @@ const SPOTLIGHT_SLIDES: RoleSpotlightSlide[] = [
           {
             subheading: "Faster verified engineering shortlisting",
             hero: {
-              label: "SkillProof Commit Graph + Live Voice Audit",
+              label: "Fennec Commit Graph + Live Voice Audit",
               stat: "4.6x",
               pct: 95,
               gradient: HERO_PURPLE_ORANGE,
@@ -327,7 +327,7 @@ const SPOTLIGHT_SLIDES: RoleSpotlightSlide[] = [
           {
             subheading: "Faster high-signal triage for specialized ML pipelines",
             hero: {
-              label: "SkillProof Commit Graph + Live Voice Audit",
+              label: "Fennec Commit Graph + Live Voice Audit",
               stat: "5.1x",
               pct: 97,
               gradient: HERO_EMERALD_PURPLE,
@@ -355,7 +355,7 @@ const SPOTLIGHT_SLIDES: RoleSpotlightSlide[] = [
           {
             subheading: "Detection rate on fabricated technical claims",
             hero: {
-              label: "SkillProof Double-Down Trap Engine",
+              label: "Fennec Double-Down Trap Engine",
               stat: "93%",
               pct: 93,
               gradient: HERO_PURPLE_ORANGE,
@@ -377,7 +377,7 @@ const SPOTLIGHT_SLIDES: RoleSpotlightSlide[] = [
           {
             subheading: "Exposure of hallucinated LLM & evaluation claims",
             hero: {
-              label: "SkillProof Double-Down Trap Engine",
+              label: "Fennec Double-Down Trap Engine",
               stat: "95%",
               pct: 95,
               gradient: HERO_PURPLE_ORANGE,
@@ -413,7 +413,7 @@ const SPOTLIGHT_SLIDES: RoleSpotlightSlide[] = [
       "Ingest course PDFs and live job postings to spot cohort readiness gaps with zero student PII—or preview everything safely in our isolated Demo Sandbox.",
     ctaLabel: "Start as University",
     benchmarkHeading:
-      "SkillProof University telemetry compared to annual placement reports.",
+      "Fennec University telemetry compared to annual placement reports.",
     scopes: ["CS & AI Cohorts", "All Engineering"],
     categories: [
       {
@@ -423,7 +423,7 @@ const SPOTLIGHT_SLIDES: RoleSpotlightSlide[] = [
           {
             subheading: "Faster detection of emerging skill deficits in syllabi",
             hero: {
-              label: "SkillProof Syllabus + Live Market Benchmark Matrix",
+              label: "Fennec Syllabus + Live Market Benchmark Matrix",
               stat: "6.0x",
               pct: 96,
               gradient: HERO_EMERALD_PURPLE,
@@ -445,7 +445,7 @@ const SPOTLIGHT_SLIDES: RoleSpotlightSlide[] = [
           {
             subheading: "Cross-department curriculum drift detection speed",
             hero: {
-              label: "SkillProof Syllabus + Live Market Benchmark Matrix",
+              label: "Fennec Syllabus + Live Market Benchmark Matrix",
               stat: "4.9x",
               pct: 91,
               gradient: HERO_PURPLE_ORANGE,
@@ -473,7 +473,7 @@ const SPOTLIGHT_SLIDES: RoleSpotlightSlide[] = [
           {
             subheading: "Syllabus coverage mapped to verified employer demand",
             hero: {
-              label: "SkillProof Syllabus + Live Market Benchmark Matrix",
+              label: "Fennec Syllabus + Live Market Benchmark Matrix",
               stat: "89%",
               pct: 89,
               gradient: HERO_EMERALD_PURPLE,
@@ -495,7 +495,7 @@ const SPOTLIGHT_SLIDES: RoleSpotlightSlide[] = [
           {
             subheading: "Department readiness alignment across core systems & cloud",
             hero: {
-              label: "SkillProof Syllabus + Live Market Benchmark Matrix",
+              label: "Fennec Syllabus + Live Market Benchmark Matrix",
               stat: "86%",
               pct: 86,
               gradient: HERO_PURPLE_ORANGE,
@@ -523,7 +523,7 @@ const SPOTLIGHT_SLIDES: RoleSpotlightSlide[] = [
           {
             subheading: "Cohort verified lab readiness after targeted gap remediation",
             hero: {
-              label: "SkillProof Gap-Guided Lab Modernization",
+              label: "Fennec Gap-Guided Lab Modernization",
               stat: "3.6x",
               pct: 92,
               gradient: HERO_PURPLE_ORANGE,
@@ -545,7 +545,7 @@ const SPOTLIGHT_SLIDES: RoleSpotlightSlide[] = [
           {
             subheading: "Verified engineering readiness across graduating cohorts",
             hero: {
-              label: "SkillProof Gap-Guided Lab Modernization",
+              label: "Fennec Gap-Guided Lab Modernization",
               stat: "3.2x",
               pct: 87,
               gradient: HERO_EMERALD_PURPLE,
@@ -987,7 +987,7 @@ export function RolePortalSpotlight() {
                 </p>
 
                 <div className="mt-6 space-y-6">
-                  {/* Row 1: Hero — SkillProof Full Verification */}
+                  {/* Row 1: Hero — Fennec Full Verification */}
                   <div className="flex items-center justify-between gap-6">
                     <div className="min-w-0 flex-1">
                       <div className="h-[6px] w-full overflow-hidden rounded-full bg-white/[0.06]">

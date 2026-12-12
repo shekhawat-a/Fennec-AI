@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ml_scorer.py - SkillProof AI baseline technical scoring + vulnerability (trap) detection.
+ml_scorer.py - Fennec AI baseline technical scoring + vulnerability (trap) detection.
 
 Inputs (CSV):
     JDS Skill Traits.csv : id, big_data_skills, maths-stats_skills, coding_skills,
@@ -222,7 +222,7 @@ def print_summary(records: list, stats: dict, warnings: list, output_path: Path)
 
     line = "=" * 62
     print(line)
-    print(" SkillProof AI - ML Scorer Summary")
+    print(" Fennec AI - ML Scorer Summary")
     print(line)
     print(f" Skills rows loaded       : {stats['skills_rows']}")
     print(f" Personality rows loaded  : {stats['personality_rows']}")
@@ -289,7 +289,7 @@ def run(skills_path: Path, personality_path: Path, output_path: Path) -> list:
 
 
 def parse_args(argv=None) -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="SkillProof AI baseline scorer & trap engine.")
+    p = argparse.ArgumentParser(description="Fennec AI baseline scorer & trap engine.")
     p.add_argument("--skills", default="data/JDS Skill Traits.xlsx", help="Path to skills Excel.")
     p.add_argument("--personality", default="data/SDS Personality Traits.xlsx", help="Path to personality Excel.")
     p.add_argument("--output", default="candidate_scores.json", help="Path for JSON output.")

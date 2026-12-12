@@ -202,13 +202,13 @@ async function requestJson<T>(
       throw err;
     }
     if (err instanceof DOMException && err.name === "AbortError") {
-      throw new ApiError(408, "Request timed out while contacting SkillProof API.");
+      throw new ApiError(408, "Request timed out while contacting Fennec AI API.");
     }
     throw new ApiError(
       0,
       err instanceof Error
         ? err.message
-        : "Network error while contacting SkillProof API."
+        : "Network error while contacting Fennec AI API."
     );
   } finally {
     clearTimeout(timeoutId);

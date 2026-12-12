@@ -23,7 +23,7 @@ DEMO_USERS: list[dict[str, str]] = [
         "email": "student@skillproof.dev",
         "full_name": "Demo Student",
         "role": "student",
-        "organization": "SkillProof State University",
+        "organization": "Fennec State University",
         "password": "SkillProof123!",
     },
     {
@@ -37,7 +37,7 @@ DEMO_USERS: list[dict[str, str]] = [
         "email": "university@skillproof.dev",
         "full_name": "Demo Curriculum Dean",
         "role": "university",
-        "organization": "SkillProof State University",
+        "organization": "Fennec State University",
         "password": "SkillProof123!",
     },
 ]

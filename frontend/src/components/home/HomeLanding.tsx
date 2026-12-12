@@ -9,6 +9,8 @@ import {
   motion,
   useInView,
   useReducedMotion,
+  useScroll,
+  useSpring,
 } from "framer-motion";
 import {
   ArrowRight,
@@ -19,12 +21,10 @@ import {
   GitBranch,
   GraduationCap,
   Mic,
-  Pause,
-  Play,
   RefreshCw,
   ShieldAlert,
-  ShieldCheck,
 } from "lucide-react";
+import { FennecLogo } from "@/components/brand/FennecLogo";
 import { RolePortalSpotlight } from "@/components/home/RolePortalSpotlight";
 import { IsometricBarChart3D } from "@/components/home/IsometricBarChart3D";
 import { DifferentiatorBento3D } from "@/components/home/DifferentiatorBento3D";
@@ -216,22 +216,22 @@ const PILLAR_TABS: PillarTab[] = [
 const PROTOCOL_FAQS = [
   {
     id: "webcam-privacy",
-    question: "Does SkillProof record or upload candidate webcam video?",
+    question: "Does Fennec record or upload candidate webcam video?",
     answer:
       "No. AI proctoring runs 100% locally in desktop Chrome, Edge, and macOS Safari via WebAssembly—only lightweight timestamped integrity events reach the recruiter dossier.",
   },
   {
     id: "drive-isolation",
-    question: "How does SkillProof isolate companies and demo accounts?",
+    question: "How does Fennec isolate companies and demo accounts?",
     answer:
-      "Recruiters manage private, company-scoped Hiring Drives with unique invite codes (SP-...) and per-drive audit policies. Interactive Demo accounts run in an isolated sandbox separate from live signups.",
+      "Recruiters manage private, company-scoped Hiring Drives with unique invite codes (FNC-...) and per-drive audit policies. Interactive Demo accounts run in an isolated sandbox separate from live signups.",
   },
   {
     id: "github",
     question:
       "How does GitHub commit verification separate proof from resume claims?",
     answer:
-      "SkillProof inspects public GitHub repositories, commit diffs, and manifests like package.json and requirements.txt. Skills backed by real code upgrade into emerald Verified Proofs with clickable proof links.",
+      "Fennec inspects public GitHub repositories, commit diffs, and manifests like package.json and requirements.txt. Skills backed by real code upgrade into emerald Verified Proofs with clickable proof links.",
   },
   {
     id: "traps",
@@ -249,7 +249,7 @@ const PROTOCOL_FAQS = [
     id: "university",
     question: "How does the University Curriculum Intelligence matrix work?",
     answer:
-      "Universities upload course syllabus PDFs and paste live job descriptions or skill weights. SkillProof compares demand against aggregate cohort readiness to flag Critical Gaps and export Markdown modernization proposals.",
+      "Universities upload course syllabus PDFs and paste live job descriptions or skill weights. Fennec compares demand against aggregate cohort readiness to flag Critical Gaps and export Markdown modernization proposals.",
   },
 ] as const;
 
@@ -752,10 +752,15 @@ export function HomeLanding() {
   const router = useRouter();
   const { user, isLoading: authLoading, defaultRouteForRole } = useAuth();
   const shouldReduceMotion = Boolean(useReducedMotion());
+  const { scrollYProgress } = useScroll();
+  const scrollProgressSpring = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 32,
+    mass: 0.15,
+  });
   const [stats, setStats] = React.useState<PublicStatsResponse | null>(null);
   const [statsLoading, setStatsLoading] = React.useState(true);
   const [statsError, setStatsError] = React.useState<string | null>(null);
-  const [heroPaused, setHeroPaused] = React.useState(false);
   const [activePillar, setActivePillar] = React.useState<PillarTabId>("voice");
   const [openFaqId, setOpenFaqId] = React.useState<string>("webcam-privacy");
 
@@ -832,10 +837,16 @@ export function HomeLanding() {
     );
   }
 
-  const effectiveMotionPaused = heroPaused || shouldReduceMotion;
-
   return (
     <div className="w-full">
+      {!shouldReduceMotion ? (
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none fixed left-0 right-0 top-[69px] z-[45] h-[1.5px] origin-left bg-[#FF5C1C]"
+          style={{ scaleX: scrollProgressSpring }}
+        />
+      ) : null}
+
       {/* SECTION 1 (DARK) — Full-Bleed Obsidian Hero with Flanking 3D Lattice & Marquee */}
       <section
         aria-label="Hero"
@@ -843,7 +854,7 @@ export function HomeLanding() {
       >
         {/* Layer 0: Full-Bleed Luminous 3D Verification Lattice */}
         <div className="absolute inset-0 z-0">
-          <VerificationLattice3D paused={effectiveMotionPaused} />
+          <VerificationLattice3D paused={shouldReduceMotion} />
         </div>
 
         {/* Layer 1: Subtle Center Obsidian Readability Scrim */}
@@ -901,16 +912,13 @@ export function HomeLanding() {
           </div>
         </motion.div>
 
-        {/* Bottom Hero Strip: Seamless Infinite Marquee + Discreet Motion Toggle */}
+        {/* Bottom Hero Strip: Seamless Infinite Marquee */}
         <div className="relative z-20 flex w-full items-center border-t border-white/[0.08] bg-[#06040A]/85 backdrop-blur-md">
-          <div className="marquee-wrapper relative flex-1 overflow-hidden py-3.5">
-            <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-[#06040A] to-transparent" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[#06040A] to-transparent" />
-
+          <div className="marquee-wrapper relative flex-1 overflow-hidden py-3.5 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
             <div
               className="animate-marquee items-center gap-3 px-4"
               style={
-                effectiveMotionPaused
+                shouldReduceMotion
                   ? { animationPlayState: "paused" }
                   : undefined
               }
@@ -936,32 +944,6 @@ export function HomeLanding() {
               )}
             </div>
           </div>
-
-          <div className="relative z-30 shrink-0 border-l border-white/[0.08] bg-[#06040A]/95 px-4 py-2.5 sm:px-6">
-            <button
-              type="button"
-              onClick={() => setHeroPaused((prev) => !prev)}
-              aria-pressed={heroPaused}
-              aria-label={
-                heroPaused
-                  ? "Play background 3D verification lattice"
-                  : "Pause background 3D verification lattice"
-              }
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#0F0B16] px-3 py-1.5 text-xs font-medium text-[#C8C0D8] transition-colors hover:border-white/[0.22] hover:text-white"
-            >
-              {heroPaused ? (
-                <>
-                  <Play className="h-3 w-3 text-[#FF7139]" strokeWidth={2} />
-                  <span>Play Motion</span>
-                </>
-              ) : (
-                <>
-                  <Pause className="h-3 w-3 text-[#A78BFA]" strokeWidth={2} />
-                  <span>Pause Motion</span>
-                </>
-              )}
-            </button>
-          </div>
         </div>
       </section>
 
@@ -970,7 +952,7 @@ export function HomeLanding() {
         {...(shouldReduceMotion ? {} : SCROLL_REVEAL_PROPS)}
         id="platform"
         aria-labelledby="platform-heading"
-        className="bg-lavender-mosaic w-full scroll-mt-[70px] border-b border-[#E8E2F4] bg-[#FFFFFF] py-20 text-[#1A1423] lg:py-24"
+        className="bg-lavender-mosaic w-full scroll-mt-24 border-b border-[#E8E2F4] bg-[#FFFFFF] py-20 text-[#1A1423] lg:py-24"
       >
         <div className="mx-auto w-full max-w-[1720px] px-4 sm:px-6 lg:px-10 xl:px-12">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -1062,7 +1044,7 @@ export function HomeLanding() {
         {...(shouldReduceMotion ? {} : SCROLL_REVEAL_PROPS)}
         id="telemetry"
         aria-labelledby="telemetry-heading"
-        className="bg-obsidian-crown w-full scroll-mt-[70px] border-b border-white/[0.08] bg-[#06040A] py-20 text-white lg:py-24"
+        className="bg-obsidian-crown w-full scroll-mt-24 border-b border-white/[0.08] bg-[#06040A] py-20 text-white lg:py-24"
       >
         <div className="mx-auto w-full max-w-[1720px] px-4 sm:px-6 lg:px-10 xl:px-12">
           <div className="flex flex-col justify-between gap-4 border-b border-white/[0.08] pb-6 sm:flex-row sm:items-end">
@@ -1185,7 +1167,7 @@ export function HomeLanding() {
       <section
         id="why-skillproof"
         aria-labelledby="why-skillproof-heading"
-        className="relative w-full scroll-mt-[70px] overflow-hidden border-b border-[#E4DCF5] bg-[linear-gradient(180deg,#FAF8FE_0%,#F4F0FC_50%,#FAF8FE_100%)] py-20 text-[#1A1423] lg:py-24"
+        className="relative w-full scroll-mt-24 overflow-hidden border-b border-[#E4DCF5] bg-[linear-gradient(180deg,#FAF8FE_0%,#F4F0FC_50%,#FAF8FE_100%)] py-20 text-[#1A1423] lg:py-24"
       >
         {/* Masked Architectural Dot/Grid Texture */}
         <div
@@ -1252,7 +1234,7 @@ export function HomeLanding() {
               Built for verified proof, not keyword theater.
             </h2>
             <p className="mt-3 text-base leading-relaxed text-[#4A4358]">
-              See how SkillProof replaces blind resume screening and invasive
+              See how Fennec replaces blind resume screening and invasive
               exam trackers.
             </p>
           </div>
@@ -1266,7 +1248,7 @@ export function HomeLanding() {
         {...(shouldReduceMotion ? {} : SCROLL_REVEAL_PROPS)}
         id="roles"
         aria-labelledby="roles-heading"
-        className="bg-obsidian-crown w-full scroll-mt-[70px] border-b border-white/[0.08] bg-[#06040A] py-20 text-white lg:py-24"
+        className="bg-obsidian-crown w-full scroll-mt-24 border-b border-white/[0.08] bg-[#06040A] py-20 text-white lg:py-24"
       >
         <RolePortalSpotlight />
       </motion.section>
@@ -1276,7 +1258,7 @@ export function HomeLanding() {
         {...(shouldReduceMotion ? {} : SCROLL_REVEAL_PROPS)}
         id="how-it-works"
         aria-labelledby="how-it-works-heading"
-        className="bg-lavender-mosaic w-full scroll-mt-[70px] border-b border-[#E8E2F4] bg-[#FFFFFF] py-20 text-[#1A1423] lg:py-24"
+        className="bg-lavender-mosaic w-full scroll-mt-24 border-b border-[#E8E2F4] bg-[#FFFFFF] py-20 text-[#1A1423] lg:py-24"
       >
         <div className="mx-auto w-full max-w-[1720px] px-4 sm:px-6 lg:px-10 xl:px-12">
           <div className="max-w-3xl">
@@ -1294,7 +1276,7 @@ export function HomeLanding() {
             {/* Left Interactive Accordion / Pillar Selector (Light Mode) */}
             <div
               role="tablist"
-              aria-label="SkillProof platform pillars"
+              aria-label="Fennec platform pillars"
               className="space-y-3 lg:col-span-5"
             >
               {PILLAR_TABS.map((tab) => {
@@ -1427,7 +1409,7 @@ export function HomeLanding() {
         {...(shouldReduceMotion ? {} : SCROLL_REVEAL_PROPS)}
         id="faq"
         aria-labelledby="faq-heading"
-        className="bg-obsidian-crown w-full scroll-mt-[70px] border-b border-white/[0.08] bg-[#06040A] py-20 text-white lg:py-24"
+        className="bg-obsidian-crown w-full scroll-mt-24 border-b border-white/[0.08] bg-[#06040A] py-20 text-white lg:py-24"
       >
         <div className="mx-auto w-full max-w-[1720px] px-4 sm:px-6 lg:px-10 xl:px-12">
           <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
@@ -1562,14 +1544,12 @@ export function HomeLanding() {
           <div>
             <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-3">
-                <div className="flex items-center gap-2.5">
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#6D28D9] to-[#FF5C1C] text-white shadow-xs">
-                    <ShieldCheck className="h-4 w-4" strokeWidth={2} />
-                  </span>
-                  <span className="font-display text-lg font-semibold text-white">
-                    SkillProof AI
-                  </span>
-                </div>
+                <FennecLogo
+                  size={32}
+                  showWordmark
+                  showAiTag
+                  className="text-white"
+                />
                 <p className="text-sm leading-relaxed text-[#9D91B8]">
                   Skills intelligence combining GitHub commit verification, 3D
                   skill graphs, and zero-upload AI-proctored voice audits.
@@ -1655,7 +1635,7 @@ export function HomeLanding() {
 
             <div className="mt-10 flex flex-col gap-2 border-t border-white/[0.08] pt-6 text-xs text-[#9D91B8] sm:flex-row sm:items-center sm:justify-between">
               <span>
-                © 2026 SKILLPROOF AI · ENTERPRISE SKILLS INTELLIGENCE
+                © 2026 FENNEC AI · VERIFIED ENGINEERING INTELLIGENCE
               </span>
               <span>
                 PROTOCOL: RESUME → GITHUB COMMIT PROOF → LIVE AI VOICE AUDIT

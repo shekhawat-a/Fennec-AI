@@ -16,10 +16,9 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Pause,
-  Play,
   X,
 } from "lucide-react";
+import { FennecLogo } from "@/components/brand/FennecLogo";
 
 interface OrbitalFeature {
   num: string;
@@ -294,7 +293,7 @@ function MicroVisualStage({
         </div>
         <div className="ml-4 flex items-center justify-between rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2">
           <span className="font-mono text-xs font-semibold text-white/80">
-            SP-94K2
+            FNC-94K2
           </span>
           <span className="font-mono text-[10.5px] text-white/50">
             Invite Scoped
@@ -311,9 +310,11 @@ function MicroVisualStage({
 function CardFaces({
   feature,
   reducedMotion,
+  hovered = false,
 }: {
   feature: OrbitalFeature;
   reducedMotion: boolean;
+  hovered?: boolean;
 }) {
   return (
     <div
@@ -327,7 +328,9 @@ function CardFaces({
           WebkitBackfaceVisibility: "hidden",
           transform: "rotateY(0deg)",
         }}
-        className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.08] bg-[linear-gradient(165deg,#161026_0%,#0B0714_60%,#080510_100%)] p-6 text-white shadow-[0_32px_70px_-16px_rgba(15,10,30,0.42),0_12px_28px_-10px_rgba(15,10,30,0.22)]"
+        className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border bg-[linear-gradient(165deg,#161026_0%,#0B0714_60%,#080510_100%)] p-6 text-white shadow-[0_32px_70px_-16px_rgba(15,10,30,0.42),0_12px_28px_-10px_rgba(15,10,30,0.22)] transition-[border-color,transform] duration-200 ${
+          hovered ? "border-white/[0.16]" : "border-white/[0.08]"
+        }`}
       >
         {/* Subtle Top-Right Internal Ambient Accent Glow */}
         <div
@@ -411,9 +414,13 @@ function CardFaces({
           {feature.num}
         </span>
 
-        <div className="font-sans text-[13px] font-medium tracking-[-0.01em] text-white/45">
-          SKILLPROOF AI
-        </div>
+        <FennecLogo
+          variant="light"
+          size={18}
+          showWordmark
+          showAiTag
+          className="text-white/45"
+        />
       </div>
     </div>
   );
@@ -427,6 +434,9 @@ function OrbitalSlot({
   inView,
   reducedMotion,
   onSelect,
+  hovered,
+  onHoverStart,
+  onHoverEnd,
 }: {
   feature: OrbitalFeature;
   index: number;
@@ -435,6 +445,9 @@ function OrbitalSlot({
   inView: boolean;
   reducedMotion: boolean;
   onSelect: () => void;
+  hovered: boolean;
+  onHoverStart: () => void;
+  onHoverEnd: () => void;
 }) {
   const baseAngle = index * ANGLE_STEP;
 
@@ -445,6 +458,10 @@ function OrbitalSlot({
     if (cos >= 0.72) return 0;
     if (cos <= 0) return 0.34;
     return ((0.72 - cos) / 0.72) * 0.34;
+  });
+  const rearCardPointerEvents = useTransform(rotationY, (r) => {
+    const rad = ((baseAngle + r) * Math.PI) / 180;
+    return Math.cos(rad) < 0 ? "none" : "auto";
   });
 
   return (
@@ -471,8 +488,13 @@ function OrbitalSlot({
           damping: 18,
           delay: index * 0.07,
         }}
-        style={{ transformStyle: "preserve-3d" }}
+        style={{
+          transformStyle: "preserve-3d",
+          pointerEvents: rearCardPointerEvents,
+        }}
         onClick={onSelect}
+        onMouseEnter={onHoverStart}
+        onMouseLeave={onHoverEnd}
         role="button"
         tabIndex={0}
         aria-label={`Bring ${feature.num} ${feature.title} to front`}
@@ -484,7 +506,11 @@ function OrbitalSlot({
         }}
         className="relative cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6D28D9]"
       >
-        <CardFaces feature={feature} reducedMotion={reducedMotion} />
+        <CardFaces
+          feature={feature}
+          reducedMotion={reducedMotion}
+          hovered={hovered}
+        />
 
         {/* Subtle side-angle atmospheric depth veil on front face */}
         <motion.div
@@ -511,15 +537,18 @@ export function DifferentiatorBento3D() {
   const [activeIndex, setActiveIndex] = React.useState(0);
   const activeIndexRef = React.useRef(0);
 
-  const [isHovered, setIsHovered] = React.useState(false);
-  const [isUserPaused, setIsUserPaused] = React.useState(false);
+  const [hoveredCardIndex, setHoveredCardIndex] = React.useState<number | null>(
+    null
+  );
   const [isDragging, setIsDragging] = React.useState(false);
   const [isSpringing, setIsSpringing] = React.useState(false);
+  const [settleGrace, setSettleGrace] = React.useState(false);
 
   const [radius, setRadius] = React.useState(420);
   const springControlsRef = React.useRef<AnimationPlaybackControls | null>(
     null
   );
+  const settleGraceTimerRef = React.useRef<number | null>(null);
   const dragStateRef = React.useRef<{
     active: boolean;
     startX: number;
@@ -546,6 +575,9 @@ export function DifferentiatorBento3D() {
   React.useEffect(() => {
     return () => {
       springControlsRef.current?.stop();
+      if (settleGraceTimerRef.current !== null) {
+        window.clearTimeout(settleGraceTimerRef.current);
+      }
     };
   }, []);
 
@@ -562,6 +594,11 @@ export function DifferentiatorBento3D() {
       }
 
       springControlsRef.current?.stop();
+      if (settleGraceTimerRef.current !== null) {
+        window.clearTimeout(settleGraceTimerRef.current);
+        settleGraceTimerRef.current = null;
+      }
+      setSettleGrace(false);
       const current = rotationY.get();
       const desiredMod = -normalizedIdx * ANGLE_STEP;
       const delta = ((((desiredMod - current) % 360) + 540) % 360) - 180;
@@ -577,6 +614,11 @@ export function DifferentiatorBento3D() {
         damping: 18,
         onComplete: () => {
           setIsSpringing(false);
+          setSettleGrace(true);
+          settleGraceTimerRef.current = window.setTimeout(() => {
+            settleGraceTimerRef.current = null;
+            setSettleGrace(false);
+          }, 1200);
         },
       });
     },
@@ -596,7 +638,13 @@ export function DifferentiatorBento3D() {
       setActiveIndex(nearest);
     }
 
-    if (!inView || isHovered || isUserPaused || isDragging || isSpringing) {
+    if (
+      !inView ||
+      hoveredCardIndex !== null ||
+      isDragging ||
+      isSpringing ||
+      settleGrace
+    ) {
       return;
     }
 
@@ -706,18 +754,13 @@ export function DifferentiatorBento3D() {
       {/* 3D Orbital Stage */}
       <div
         ref={stageRef}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => {
-          setIsHovered(false);
-          endPointerDrag();
-        }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={endPointerDrag}
         onPointerCancel={endPointerDrag}
         style={{ perspective: "1400px" }}
         className={`relative h-[470px] w-full select-none touch-pan-y md:h-[510px] ${
-          isDragging ? "cursor-grabbing" : "cursor-grab"
+          isDragging ? "cursor-grabbing" : ""
         }`}
       >
         {/* Subtle 3D Orbital Stage Floor Halo Beneath the Cards */}
@@ -754,6 +797,20 @@ export function DifferentiatorBento3D() {
               rotationY={rotationY}
               inView={inView}
               reducedMotion={shouldReduceMotion}
+              hovered={hoveredCardIndex === index}
+              onHoverStart={() => {
+                if (settleGraceTimerRef.current !== null) {
+                  window.clearTimeout(settleGraceTimerRef.current);
+                  settleGraceTimerRef.current = null;
+                }
+                setSettleGrace(false);
+                setHoveredCardIndex(index);
+              }}
+              onHoverEnd={() => {
+                setHoveredCardIndex((current) =>
+                  current === index ? null : current
+                );
+              }}
               onSelect={() => {
                 if (dragStateRef.current.moved) return;
                 spinToIndex(index);
@@ -808,27 +865,6 @@ export function DifferentiatorBento3D() {
           className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E6DFF4] bg-[#F7F4FD] text-[#1A1423] transition-colors hover:border-[#0B0714]/30 hover:bg-white"
         >
           <ChevronRight className="h-4 w-4" strokeWidth={2} />
-        </button>
-
-        <span className="mx-0.5 h-4 w-px bg-[#E6DFF4]" aria-hidden="true" />
-
-        <button
-          type="button"
-          onClick={() => setIsUserPaused((prev) => !prev)}
-          aria-pressed={isUserPaused}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#E6DFF4] bg-[#F7F4FD] px-3 py-1 font-mono text-[11px] font-semibold text-[#4A4358] transition-colors hover:border-[#0B0714]/30 hover:text-[#1A1423]"
-        >
-          {isUserPaused ? (
-            <>
-              <Play className="h-3 w-3 text-[#FF5C1C]" strokeWidth={2.2} />
-              <span>Play Orbit</span>
-            </>
-          ) : (
-            <>
-              <Pause className="h-3 w-3 text-[#0B0714]" strokeWidth={2.2} />
-              <span>Pause Orbit</span>
-            </>
-          )}
         </button>
       </div>
     </div>

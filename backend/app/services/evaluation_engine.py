@@ -1,4 +1,4 @@
-"""SkillProof AI Double-Down evaluation engine (Gemini -> Groq -> Fallback)."""
+"""Fennec AI Double-Down evaluation engine (Gemini -> Groq -> Fallback)."""
 from __future__ import annotations
 
 import logging

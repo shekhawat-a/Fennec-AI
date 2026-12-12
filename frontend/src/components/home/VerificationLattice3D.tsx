@@ -879,7 +879,7 @@ export function VerificationLattice3D({
     <div ref={containerRef} className="relative h-full w-full overflow-hidden">
       <canvas
         ref={canvasRef}
-        aria-label="Holographic 3D SkillProof verification lattice background"
+        aria-label="Holographic 3D Fennec verification lattice background"
         className="block h-full w-full"
       />
     </div>

@@ -27,15 +27,15 @@ router = APIRouter()
 
 
 def _generate_unique_invite_code(db: Session) -> str:
-    """Generate a collision-free uppercase invite code like 'SP-8F3A2C'."""
+    """Generate a collision-free uppercase invite code like 'FNC-8F3A2C'."""
     for _ in range(16):
-        code = f"SP-{secrets.token_hex(3).upper()}"
+        code = f"FNC-{secrets.token_hex(3).upper()}"
         exists = db.scalar(
             select(JobDrive.id).where(func.upper(JobDrive.invite_code) == code).limit(1)
         )
         if exists is None:
             return code
-    return f"SP-{uuid.uuid4().hex[:8].upper()}"
+    return f"FNC-{uuid.uuid4().hex[:8].upper()}"
 
 
 def _drive_counts(db: Session, drive_ids: list[str]) -> dict[str, tuple[int, int]]:

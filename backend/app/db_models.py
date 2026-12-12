@@ -1,4 +1,4 @@
-"""SQLAlchemy 2.0 relational models for SkillProof-AI."""
+"""SQLAlchemy 2.0 relational models for Fennec AI."""
 from datetime import datetime
 from typing import Any
 

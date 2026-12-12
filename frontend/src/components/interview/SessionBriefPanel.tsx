@@ -676,7 +676,7 @@ export function SessionBriefPanel({
             <strong className="font-semibold text-primary">
               {browserSupport.browserName}
             </strong>
-            . SkillProof&apos;s local AI Proctoring &amp; OA Lockdown requires
+            . Fennec&apos;s local AI Proctoring &amp; OA Lockdown requires
             desktop{" "}
             <strong className="font-semibold text-primary">
               Google Chrome
@@ -1629,7 +1629,7 @@ export function SessionBriefPanel({
                     Compulsory Webcam Preview
                   </p>
                   <p className="mt-1 max-w-sm text-xs text-[#D4CBE8]">
-                    SkillProof requires a live unobstructed camera feed throughout
+                    Fennec requires a live unobstructed camera feed throughout
                     the interview to verify candidate presence.
                   </p>
                   <button

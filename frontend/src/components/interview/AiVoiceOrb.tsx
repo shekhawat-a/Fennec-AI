@@ -41,7 +41,7 @@ export function AiVoiceOrb({
   return (
     <div
       className="relative flex h-44 w-44 items-center justify-center sm:h-48 sm:w-48"
-      aria-label={`SkillProof AI interviewer orb (${state})`}
+      aria-label={`Fennec AI interviewer orb (${state})`}
     >
       {/* Outer Ambient Halo */}
       <motion.div

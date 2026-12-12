@@ -14,6 +14,7 @@ import {
   Video,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { FennecLogo } from "@/components/brand/FennecLogo";
 import { ErrorBanner, LoadingSkeleton } from "@/components/ui/StateViews";
 import type { UserRole } from "@/types/skillproof";
 
@@ -163,19 +164,19 @@ function SignupFormContent() {
               href="/"
               className="inline-flex items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6D28D9]"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#6D28D9] to-[#FF5C1C] text-white shadow-sm">
-                <ShieldCheck className="h-5 w-5" strokeWidth={2} />
-              </span>
-              <span className="font-display text-base font-extrabold tracking-tight text-[#1A1423]">
-                SkillProof AI
-              </span>
+              <FennecLogo
+                size={36}
+                showWordmark
+                showAiTag
+                className="text-[#1A1423]"
+              />
             </Link>
 
             <h1 className="mt-7 font-display text-2xl font-bold tracking-tight text-[#1A1423] sm:text-[28px]">
               Create your account
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-[#5B546B]">
-              Launch your role-isolated SkillProof workspace in seconds.
+              Launch your role-isolated Fennec workspace in seconds.
             </p>
 
             {/* 4 Iconic Pastel Feature Tiles */}

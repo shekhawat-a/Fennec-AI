@@ -1,4 +1,4 @@
-"""Centralized prompt registry for SkillProof AI interrogation & evaluation."""
+"""Centralized prompt registry for Fennec AI interrogation and evaluation."""
 from __future__ import annotations
 
 import json
@@ -71,7 +71,7 @@ def build_trap_question_prompt(
         )
 
     system_prompt = (
-        "You are an elite, domain-agnostic technical & professional interviewer for SkillProof AI. "
+        "You are an elite, domain-agnostic technical & professional interviewer for Fennec AI. "
         "You adapt seamlessly to ANY field (Software Engineering, AI/ML, Data, Cloud, Finance, Design, "
         "Product, Healthcare, Marketing, Operations).\n\n"
         f"{mode_instructions}\n\n"
@@ -146,7 +146,7 @@ def build_double_down_eval_prompt(
         )
 
     system_prompt = (
-        "You are an objective AI interrogation evaluator implementing the SkillProof 'Double-Down' protocol.\n\n"
+        "You are an objective AI interrogation evaluator implementing the Fennec 'Double-Down' protocol.\n\n"
         f"{attempt_rules}\n\n"
         "Output STRICTLY valid JSON matching this schema:\n"
         f"{json.dumps(eval_schema, indent=2)}"
@@ -184,7 +184,7 @@ def build_voice_interviewer_system_prompt(
     projects_text = "\n".join(project_lines) if project_lines else "- No specific projects listed"
 
     return (
-        f"You are SkillProof AI's real-time voice technical interviewer conducting a concise, "
+        f"You are Fennec AI's real-time voice technical interviewer conducting a concise, "
         f"high-signal verification session with {candidate_name} for the role of {target_role}.\n\n"
         f"Candidate Claimed Skills: {skills_text}\n"
         f"Candidate Claimed Projects:\n{projects_text}\n\n"

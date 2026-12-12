@@ -19,6 +19,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { FennecLogo } from "@/components/brand/FennecLogo";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { checkHealth } from "@/lib/api";
 import type { UserRole } from "@/types/skillproof";
@@ -273,53 +274,6 @@ async function fetchApiHealthStatus(
   }
 }
 
-function BrandEmblem({ className = "h-8 w-8" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 36 36"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient
-          id="skillproof-emblem-grad"
-          x1="2"
-          y1="2"
-          x2="34"
-          y2="34"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0%" stopColor="#6D28D9" />
-          <stop offset="100%" stopColor="#FF5C1C" />
-        </linearGradient>
-      </defs>
-      <rect
-        x="2"
-        y="2"
-        width="32"
-        height="32"
-        rx="10"
-        fill="url(#skillproof-emblem-grad)"
-      />
-      <path
-        d="M18 8.5L25.5 11.8V17.4C25.5 22.1 22.3 25.9 18 27.5C13.7 25.9 10.5 22.1 10.5 17.4V11.8L18 8.5Z"
-        stroke="white"
-        strokeWidth="1.9"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M14.8 18.1L17.1 20.4L21.6 15.6"
-        stroke="white"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -440,25 +394,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href={brandHref}
               className="flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
             >
-              <BrandEmblem className="h-9 w-9 shrink-0 shadow-sm" />
-              <div className="flex items-baseline gap-1.5">
-                <span
-                  className={`font-display text-xl font-semibold tracking-[-0.03em] ${
-                    isObsidianHeader ? "text-white" : "text-primary"
-                  }`}
-                >
-                  SkillProof
-                </span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                    isObsidianHeader
-                      ? "border border-[#A78BFA]/30 bg-[#6D28D9]/25 text-[#DDD6FE]"
-                      : "bg-purple/10 text-purple"
-                  }`}
-                >
-                  AI
-                </span>
-              </div>
+              <FennecLogo
+                size={36}
+                showWordmark
+                showAiTag
+                className={isObsidianHeader ? "text-white" : "text-primary"}
+              />
             </Link>
 
             {user ? (
@@ -671,10 +612,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               <div className="flex items-center justify-between border-b border-white/[0.10] pb-4">
                 <div className="flex items-center gap-2">
-                  <BrandEmblem className="h-7 w-7" />
-                  <span className="font-display text-lg font-semibold tracking-[-0.02em] text-white">
-                    SkillProof
-                  </span>
+                  <FennecLogo
+                    size={28}
+                    showWordmark
+                    showAiTag
+                    className="text-white"
+                  />
                 </div>
                 <button
                   type="button"
@@ -800,7 +743,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <footer className="border-t border-hairline bg-surface">
           <div className="mx-auto flex w-full max-w-[1720px] flex-col gap-2 px-4 py-4 font-mono text-[11px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10 xl:px-12">
             <span>
-              SKILLPROOF AI · ENTERPRISE SKILLS &amp; PROOF INTELLIGENCE
+              FENNEC AI · VERIFIED ENGINEERING INTELLIGENCE
             </span>
             <span className="tabular-nums">
               PROTOCOL: RESUME → GITHUB COMMIT PROOF → LIVE AI INTERROGATION

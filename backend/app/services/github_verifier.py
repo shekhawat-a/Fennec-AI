@@ -157,7 +157,7 @@ def sanitize_github_username(raw_username: str | None) -> str:
 def _build_headers() -> dict[str, str]:
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": "SkillProof-AI",
+        "User-Agent": "Fennec-AI",
     }
     token = (os.getenv("GITHUB_TOKEN") or "").strip()
     if token:

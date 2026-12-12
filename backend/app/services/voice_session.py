@@ -538,13 +538,13 @@ class VoiceInterrogationController:
         q_label = "question" if self.total_questions == 1 else "questions"
         if self.is_practice_mode:
             return (
-                f"Hello {clean_name}, welcome to SkillProof AI! I'll be guiding you through a "
+                f"Hello {clean_name}, welcome to Fennec AI! I'll be guiding you through a "
                 f"practice warm-up interview today. We'll cover {self.total_questions} {q_label} "
                 f"within {duration_minutes} minutes, focused on your claimed skills and projects. "
                 f"Whenever you're ready, {first_name}, say hello so we can begin."
             )
         return (
-            f"Hello {clean_name}, welcome to SkillProof AI! I'll be conducting your "
+            f"Hello {clean_name}, welcome to Fennec AI! I'll be conducting your "
             f"verification interview today. We'll cover {self.total_questions} {q_label} "
             f"within {duration_minutes} minutes, focused on your claimed skills and projects. "
             f"Whenever you're ready, {first_name}, say hello so we can begin."

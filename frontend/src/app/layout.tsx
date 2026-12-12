@@ -24,9 +24,22 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SkillProof AI — Enterprise Skills & Proof Intelligence",
+  title: "Fennec AI — Verified Engineering Intelligence",
   description:
-    "Hire and verify for real skills, not just resumes. GitHub commit proof verification, interactive 3D skill graphs, camera-proctored AI voice interviews, and curriculum gap intelligence.",
+    "Fennec AI helps teams verify engineering skills through GitHub commit evidence, interactive skill graphs, and AI-guided interviews.",
+  openGraph: {
+    title: "Fennec AI — Verified Engineering Intelligence",
+    description:
+      "Verify engineering skills with GitHub evidence, interactive skill graphs, and AI-guided interviews.",
+    siteName: "Fennec AI",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Fennec AI — Verified Engineering Intelligence",
+    description:
+      "Verify engineering skills with GitHub evidence, interactive skill graphs, and AI-guided interviews.",
+  },
 };
 
 export default function RootLayout({
