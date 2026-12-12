@@ -88,7 +88,7 @@ export interface UseVoiceAudioReturn {
   unlockAudio: () => void;
   playAudioClip: (audioB64: string, mimeType?: string) => Promise<void>;
   replayLastClip: () => Promise<boolean>;
-  enqueuePcm24kBase64: (base64Pcm: string) => void;
+  enqueuePcm24kBase64: (base64Pcm: string, turn?: number) => void;
   interruptPlayback: () => void;
 }
 
@@ -134,17 +134,17 @@ function decodeBase64ToArrayBuffer(base64: string): ArrayBuffer {
 function decodeBase64Pcm16ToFloat32(base64: string): Float32Array {
   const binary = window.atob(base64);
   const byteLength = binary.length - (binary.length % 2);
+  const bytes = new Uint8Array(byteLength);
+  for (let i = 0; i < byteLength; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+
+  const dataView = new DataView(bytes.buffer);
   const sampleCount = byteLength / 2;
   const float32 = new Float32Array(sampleCount);
 
   for (let i = 0; i < sampleCount; i++) {
-    const lo = binary.charCodeAt(i * 2);
-    const hi = binary.charCodeAt(i * 2 + 1);
-    let sample = (hi << 8) | lo;
-    if (sample >= 0x8000) {
-      sample -= 0x10000;
-    }
-    float32[i] = sample / 32768;
+    float32[i] = dataView.getInt16(i * 2, true) / 32768;
   }
 
   return float32;
@@ -867,7 +867,7 @@ export function useVoiceAudio(
   }, [playAudioClip]);
 
   const enqueuePcm24kBase64 = React.useCallback(
-    (base64Pcm: string) => {
+    (base64Pcm: string, turn?: number) => {
       if (!base64Pcm || isOutputMutedRef.current) return;
       const ctx = ensureOutputContext();
       const analyser = outputAnalyserRef.current;
@@ -890,16 +890,33 @@ export function useVoiceAudio(
 
       const source = ctx.createBufferSource();
       source.buffer = audioBuffer;
+      source.playbackRate.value = 1.0;
       source.connect(analyser);
 
       const now = ctx.currentTime;
-      const startAt = Math.max(now + 0.015, nextPlayTimeRef.current);
+      const startAt = Math.max(now + 0.02, nextPlayTimeRef.current);
       nextPlayTimeRef.current = startAt + audioBuffer.duration;
+      const enqueuedAt = performance.now();
 
       activeSourcesRef.current.add(source);
       setIsAiSpeaking(true);
       source.onended = () => {
         activeSourcesRef.current.delete(source);
+        console.info("[InterviewAudio]", {
+          turn: turn ?? null,
+          path: "pcm24k",
+          hasTtsAudio: false,
+          sampleRate: OUTPUT_SAMPLE_RATE,
+          durationSec: audioBuffer.duration,
+          bytes: float32.length * 2,
+          audio: {
+            duration: audioBuffer.duration,
+            playbackRate: source.playbackRate.value,
+          },
+          utterance: { rate: null },
+          elapsedMs: Math.round(performance.now() - enqueuedAt),
+          playError: null,
+        });
         if (activeSourcesRef.current.size === 0) {
           nextPlayTimeRef.current = 0;
           if (!ttsSpeakingRef.current) {

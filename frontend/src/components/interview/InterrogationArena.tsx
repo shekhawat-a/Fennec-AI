@@ -159,6 +159,7 @@ export function InterrogationArena({
   const [sessionInit, setSessionInit] =
     React.useState<VoiceSessionInitPayload | null>(null);
   const [activePrompt, setActivePrompt] = React.useState<string>("");
+  const [revealedWordCount, setRevealedWordCount] = React.useState<number>(0);
   const [questionIndex, setQuestionIndex] = React.useState<number>(1);
   const [totalQuestions, setTotalQuestions] = React.useState<number>(
     config.totalQuestions
@@ -574,6 +575,7 @@ export function InterrogationArena({
       audioEl.onloadedmetadata = null;
       audioEl.onplay = null;
       audioEl.onplaying = null;
+      audioEl.ontimeupdate = null;
       try {
         audioEl.pause();
         audioEl.src = "";
@@ -605,25 +607,43 @@ export function InterrogationArena({
   }, [clearTtsTimers]);
 
   const playBrowserSpeechFallback = React.useCallback(
-    (text: string) => {
+    (text: string, hasTtsAudio = false) => {
       const normalized = text.trim();
+      if (!normalized || isOutputMutedRef.current) {
+        setIsGeneratingVoice(false);
+        return;
+      }
       if (
-        !normalized ||
-        isOutputMutedRef.current ||
         typeof window === "undefined" ||
         !("speechSynthesis" in window) ||
         typeof SpeechSynthesisUtterance === "undefined"
       ) {
         setIsGeneratingVoice(false);
+        setRevealedWordCount(normalized.split(/\s+/).length);
+        console.info("[InterviewAudio]", {
+          turn: activeTurnIdRef.current,
+          path: "speech_synth",
+          hasTtsAudio,
+          sampleRate: null,
+          durationSec: null,
+          bytes: null,
+          audio: { duration: null, playbackRate: null },
+          utterance: { rate: null },
+          elapsedMs: 0,
+          playError: "speechSynthesis unavailable",
+        });
         return;
       }
 
       stopLocalAudioPlayback();
       const token = ttsPlaybackTokenRef.current;
+      const promptWordCount = normalized.split(/\s+/).length;
+      const fallbackStartedAt = performance.now();
       let cancelled = false;
       cancelActivePlaybackRef.current = () => {
         cancelled = true;
       };
+      setIsGeneratingVoice(true);
 
       void resolveConsistentNaturalVoice().then((preferredVoice) => {
         if (
@@ -645,9 +665,10 @@ export function InterrogationArena({
         const startedAt = performance.now();
         setIsGeneratingVoice(false);
         setIsLocalTtsSpeaking(true);
+        setRevealedWordCount(0);
         startSpeakingPulse(token);
 
-        const finishSpeech = () => {
+        const finishSpeech = (playError: string | null = null) => {
           if (cancelled || ttsPlaybackTokenRef.current !== token) return;
           if (cancelActivePlaybackRef.current) {
             cancelActivePlaybackRef.current = null;
@@ -655,32 +676,70 @@ export function InterrogationArena({
           clearTtsTimers();
           setIsLocalTtsSpeaking(false);
           setLocalOutputLevel(0);
-          console.debug("[TTS] end", {
+          setRevealedWordCount(promptWordCount);
+          console.info("[InterviewAudio]", {
+            turn: activeTurnIdRef.current,
+            path: "speech_synth",
+            hasTtsAudio,
+            sampleRate: null,
+            durationSec: null,
+            bytes: null,
+            audio: { duration: null, playbackRate: null },
+            utterance: { rate: utterance.rate },
             elapsedMs: Math.round(performance.now() - startedAt),
+            playError,
           });
         };
 
-        utterance.onend = finishSpeech;
-        utterance.onerror = finishSpeech;
+        utterance.onend = () => finishSpeech();
+        utterance.onerror = (event) => finishSpeech(event.error);
+        utterance.onboundary = (event) => {
+          if (cancelled || ttsPlaybackTokenRef.current !== token) return;
+          if (event.name !== "word") return;
+          const wordsBeforeBoundary = normalized
+            .slice(0, event.charIndex)
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean).length;
+          setRevealedWordCount(
+            Math.min(
+              Math.max(0, promptWordCount - 1),
+              wordsBeforeBoundary + 1
+            )
+          );
+        };
 
         const estimatedMs = Math.max(15000, normalized.length * 140);
-        speechSafetyTimerRef.current = window.setTimeout(
-          finishSpeech,
-          estimatedMs
-        );
+        speechSafetyTimerRef.current = window.setTimeout(() => {
+          if (
+            !window.speechSynthesis.speaking &&
+            !window.speechSynthesis.pending
+          ) {
+            finishSpeech();
+          }
+        }, estimatedMs);
 
         try {
-          console.debug("[TTS] start", {
-            source: "web_speech",
-            textLength: normalized.length,
-            duration: null,
-            playbackRate: utterance.rate,
-            voice: preferredVoice?.name || "default",
-          });
           window.speechSynthesis.speak(utterance);
-        } catch {
-          finishSpeech();
+        } catch (error) {
+          finishSpeech(error instanceof Error ? error.message : String(error));
         }
+      }).catch((error: unknown) => {
+        if (cancelled || ttsPlaybackTokenRef.current !== token) return;
+        setIsGeneratingVoice(false);
+        setRevealedWordCount(promptWordCount);
+        console.info("[InterviewAudio]", {
+          turn: activeTurnIdRef.current,
+          path: "speech_synth",
+          hasTtsAudio,
+          sampleRate: null,
+          durationSec: null,
+          bytes: null,
+          audio: { duration: null, playbackRate: null },
+          utterance: { rate: null },
+          elapsedMs: Math.round(performance.now() - fallbackStartedAt),
+          playError: error instanceof Error ? error.message : String(error),
+        });
       });
     },
     [
@@ -720,17 +779,33 @@ export function InterrogationArena({
 
       let srcUrl: string;
       let createdObjectUrl: string | null = null;
+      let audioBytes = 0;
       try {
         const binary = window.atob(audioB64);
         const bytes = new Uint8Array(binary.length);
         for (let i = 0; i < binary.length; i++) {
           bytes[i] = binary.charCodeAt(i);
         }
+        audioBytes = bytes.byteLength;
         const blob = new Blob([bytes], { type: cleanMime });
         createdObjectUrl = URL.createObjectURL(blob);
         srcUrl = createdObjectUrl;
-      } catch {
-        srcUrl = `data:${cleanMime};base64,${audioB64}`;
+      } catch (error) {
+        setIsGeneratingVoice(false);
+        console.info("[InterviewAudio]", {
+          turn: activeTurnIdRef.current,
+          path: "edge_mp3",
+          hasTtsAudio: true,
+          sampleRate: null,
+          durationSec: null,
+          bytes: null,
+          audio: { duration: null, playbackRate: null },
+          utterance: { rate: null },
+          elapsedMs: 0,
+          playError: error instanceof Error ? error.message : String(error),
+        });
+        playBrowserSpeechFallback(resolvedSpoken, true);
+        return;
       }
 
       const audioEl = new Audio(srcUrl);
@@ -738,18 +813,26 @@ export function InterrogationArena({
       audioEl.playbackRate = 1.0;
       htmlAudioRef.current = audioEl;
       htmlAudioObjectUrlRef.current = createdObjectUrl;
+      const promptWordCount = promptText.trim()
+        ? promptText.trim().split(/\s+/).length
+        : 0;
       const startedAt = performance.now();
-      let loggedStart = false;
-      setIsGeneratingVoice(false);
+      setIsGeneratingVoice(true);
 
       cancelActivePlaybackRef.current = () => {
         cancelled = true;
       };
 
-      const finishPlayback = () => {
+      const finishPlayback = (
+        playError: string | null = null,
+        revealAllWords = true
+      ) => {
         if (cancelled || ttsPlaybackTokenRef.current !== token) return;
         cancelActivePlaybackRef.current = null;
         clearTtsTimers();
+        if (revealAllWords) {
+          setRevealedWordCount(promptWordCount);
+        }
         if (htmlAudioRef.current === audioEl) {
           htmlAudioRef.current = null;
         }
@@ -758,6 +841,7 @@ export function InterrogationArena({
         audioEl.onloadedmetadata = null;
         audioEl.onplay = null;
         audioEl.onplaying = null;
+        audioEl.ontimeupdate = null;
         if (
           htmlAudioObjectUrlRef.current === createdObjectUrl &&
           createdObjectUrl
@@ -765,10 +849,25 @@ export function InterrogationArena({
           URL.revokeObjectURL(createdObjectUrl);
           htmlAudioObjectUrlRef.current = null;
         }
+        setIsGeneratingVoice(false);
         setIsLocalTtsSpeaking(false);
         setLocalOutputLevel(0);
-        console.debug("[TTS] end", {
+        const duration = audioEl.duration;
+        console.info("[InterviewAudio]", {
+          turn: activeTurnIdRef.current,
+          path: "edge_mp3",
+          hasTtsAudio: true,
+          sampleRate: null,
+          durationSec:
+            Number.isFinite(duration) && duration > 0 ? duration : null,
+          bytes: audioBytes,
+          audio: {
+            duration,
+            playbackRate: audioEl.playbackRate,
+          },
+          utterance: { rate: null },
           elapsedMs: Math.round(performance.now() - startedAt),
+          playError,
         });
       };
 
@@ -786,16 +885,6 @@ export function InterrogationArena({
         if (audioEl.playbackRate !== 1.0) {
           audioEl.playbackRate = 1.0;
         }
-        if (!loggedStart && Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
-          loggedStart = true;
-          console.debug("[TTS] start", {
-            source: "edge_tts",
-            textLength: resolvedSpoken.length,
-            duration: audioEl.duration,
-            playbackRate: audioEl.playbackRate,
-            voice: "edge-tts",
-          });
-        }
       };
 
       const markPlaying = () => {
@@ -807,48 +896,72 @@ export function InterrogationArena({
         ) {
           return;
         }
+        setIsGeneratingVoice(false);
         setIsLocalTtsSpeaking(true);
         startSpeakingPulse(token);
+      };
+
+      const fallbackAfterPlaybackFailure = (playError: string) => {
+        if (cancelled || ttsPlaybackTokenRef.current !== token) return;
+        finishPlayback(playError, false);
+        playBrowserSpeechFallback(resolvedSpoken, true);
+      };
+
+      const revealFromPlaybackProgress = () => {
+        const duration = audioEl.duration;
+        const currentTime = audioEl.currentTime;
+        if (
+          promptWordCount === 0 ||
+          !Number.isFinite(duration) ||
+          duration <= 0 ||
+          !Number.isFinite(currentTime) ||
+          currentTime <= 0
+        ) {
+          return;
+        }
+        const progress = Math.min(1, currentTime / duration);
+        setRevealedWordCount(
+          Math.min(
+            Math.max(0, promptWordCount - 1),
+            Math.max(1, Math.floor(progress * promptWordCount))
+          )
+        );
       };
 
       audioEl.onloadedmetadata = enforceRateAndStartOrb;
       audioEl.onplay = markPlaying;
       audioEl.onplaying = markPlaying;
-      audioEl.onended = finishPlayback;
+      audioEl.ontimeupdate = revealFromPlaybackProgress;
+      audioEl.onended = () => finishPlayback();
       audioEl.onerror = () => {
-        if (cancelled || ttsPlaybackTokenRef.current !== token) return;
-        finishPlayback();
+        fallbackAfterPlaybackFailure(
+          audioEl.error?.message || "HTMLAudioElement playback error"
+        );
       };
 
       void audioEl
         .play()
         .then(() => {
           markPlaying();
-          if (!loggedStart) {
-            loggedStart = true;
-            console.debug("[TTS] start", {
-              source: "edge_tts",
-              textLength: resolvedSpoken.length,
-              duration: Number.isFinite(audioEl.duration)
-                ? audioEl.duration
-                : null,
-              playbackRate: audioEl.playbackRate,
-              voice: "edge-tts",
-            });
-          }
         })
-        .catch((err: unknown) => {
+        .catch((error: unknown) => {
           if (
             cancelled ||
-            ttsPlaybackTokenRef.current !== token ||
-            (err instanceof DOMException && err.name === "AbortError")
+            ttsPlaybackTokenRef.current !== token
           ) {
             return;
           }
-          finishPlayback();
+          fallbackAfterPlaybackFailure(
+            error instanceof Error ? error.message : String(error)
+          );
         });
     },
-    [clearTtsTimers, startSpeakingPulse, stopLocalAudioPlayback]
+    [
+      clearTtsTimers,
+      playBrowserSpeechFallback,
+      startSpeakingPulse,
+      stopLocalAudioPlayback,
+    ]
   );
 
   const beginQuestionPromptTurn = React.useCallback(
@@ -861,6 +974,11 @@ export function InterrogationArena({
       replayPendingForTextRef.current = null;
       activePromptRef.current = promptText;
       setActivePrompt(promptText);
+      setRevealedWordCount(
+        isOutputMutedRef.current
+          ? promptText.trim().split(/\s+/).filter(Boolean).length
+          : 0
+      );
     },
     [stopLocalAudioPlayback]
   );
@@ -938,6 +1056,12 @@ export function InterrogationArena({
 
   const effectiveIsAiSpeaking = isAiSpeaking || isLocalTtsSpeaking;
   const effectiveOutputLevel = Math.max(outputLevel, localOutputLevel);
+  const visiblePrompt = activePrompt
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, revealedWordCount)
+    .join(" ");
 
   const cameraHealthy = isCameraReady && !isCameraBlocked;
   const cameraEnforcedBlock = cameraInitAttempted && !cameraHealthy;
@@ -1478,7 +1602,7 @@ export function InterrogationArena({
         setIsGeneratingVoice(false);
         setIsTranscribingVoice(false);
         cancelRecordingRef.current();
-        stopLocalAudioPlaybackRef.current(false);
+        stopLocalAudioPlaybackRef.current();
         stopSpeakingRef.current();
         stopDictationRef.current();
         stopCaptureRef.current();
@@ -1507,7 +1631,7 @@ export function InterrogationArena({
         setIsGeneratingVoice(false);
         setIsTranscribingVoice(false);
         cancelRecordingRef.current();
-        stopLocalAudioPlaybackRef.current(false);
+        stopLocalAudioPlaybackRef.current();
         stopSpeakingRef.current();
         stopDictationRef.current();
         stopCaptureRef.current();
@@ -1608,7 +1732,11 @@ export function InterrogationArena({
     };
   }, [config, reconnectNonce, releaseCandidateVideo]);
 
-  const canSubmitAnswer = status === "active" && cameraHealthy;
+  const canSubmitAnswer =
+    status === "active" &&
+    cameraHealthy &&
+    !effectiveIsAiSpeaking &&
+    !isGeneratingVoice;
 
   const handleStartVoiceRecording = async () => {
     if (!canSubmitAnswer) return;
@@ -1768,6 +1896,9 @@ export function InterrogationArena({
     if (nextMuted) {
       stopLocalAudioPlayback();
       setIsGeneratingVoice(false);
+      setRevealedWordCount(
+        activePromptRef.current.trim().split(/\s+/).filter(Boolean).length
+      );
     }
   };
 
@@ -1939,7 +2070,7 @@ export function InterrogationArena({
             isPolicyRejected
               ? () => {
                   releaseCandidateVideo();
-                  stopLocalAudioPlayback(false);
+                  stopLocalAudioPlayback();
                   stopCamera();
                   releaseAllInterviewHardware();
                   onExitToLobby("official");
@@ -2067,7 +2198,7 @@ export function InterrogationArena({
               href="/student"
               onClick={() => {
                 releaseCandidateVideo();
-                stopLocalAudioPlayback(false);
+                stopLocalAudioPlayback();
                 stopCamera();
                 releaseAllInterviewHardware();
               }}
@@ -2082,7 +2213,7 @@ export function InterrogationArena({
                 type="button"
                 onClick={() => {
                   releaseCandidateVideo();
-                  stopLocalAudioPlayback(false);
+                  stopLocalAudioPlayback();
                   stopCamera();
                   releaseAllInterviewHardware();
                   onExitToLobby("practice");
@@ -2119,14 +2250,14 @@ export function InterrogationArena({
           tabSwitchCount={tabSwitchCount}
           onRunAnother={() => {
             releaseCandidateVideo();
-            stopLocalAudioPlayback(false);
+            stopLocalAudioPlayback();
             stopCamera();
             releaseAllInterviewHardware();
             onExitToLobby(completedMode);
           }}
           onLaunchOfficial={() => {
             releaseCandidateVideo();
-            stopLocalAudioPlayback(false);
+            stopLocalAudioPlayback();
             stopCamera();
             releaseAllInterviewHardware();
             onExitToLobby("official");
@@ -2624,7 +2755,7 @@ export function InterrogationArena({
             }}
             className="min-h-[4.5rem] font-display text-xl font-bold leading-snug tracking-tight text-primary sm:text-2xl"
           >
-            &ldquo;{activePrompt}&rdquo;
+            &ldquo;{visiblePrompt}&rdquo;
           </motion.blockquote>
         </AnimatePresence>
 
