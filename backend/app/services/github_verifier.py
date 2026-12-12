@@ -199,6 +199,8 @@ def _github_get(
                 "GitHub API rate limit exceeded; configure GITHUB_TOKEN in backend/.env"
             )
         return None
+    if response.status_code >= 500:
+        raise RuntimeError("GitHub API is temporarily unavailable.")
     if response.status_code >= 400:
         return None
     try:

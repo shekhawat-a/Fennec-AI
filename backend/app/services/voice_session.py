@@ -50,6 +50,10 @@ logger = logging.getLogger(__name__)
 DEFAULT_LIVE_MODELS = ("gemini-3.8-live", "gemini-3.1-flash-live-preview")
 
 
+class SessionTerminatedError(Exception):
+    """Raised when an already-terminated official session receives another answer."""
+
+
 def is_gemini_live_bidi_enabled() -> bool:
     """Gate dead Gemini Live bidi socket startup behind explicit opt-in flag."""
     return os.getenv("ENABLE_GEMINI_LIVE_BIDI", "false").strip().lower() in (
@@ -809,6 +813,17 @@ class VoiceInterrogationController:
         time_expired: bool = False,
     ) -> VoiceTurnResultPayload:
         """Evaluate candidate response, log to Neon, advance multi-question loop, and compile summary."""
+        persisted_session = db.get(InterviewSession, self.session_id)
+        if (
+            self.proctor_tracker.terminated_for_malpractice
+            or (
+                persisted_session is not None
+                and persisted_session.terminated_for_malpractice
+            )
+        ):
+            raise SessionTerminatedError(
+                "Interview session was terminated for malpractice."
+            )
         if self.question is None:
             raise RuntimeError("VoiceInterrogationController has not been started.")
         if self.is_complete:

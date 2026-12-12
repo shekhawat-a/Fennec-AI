@@ -123,12 +123,14 @@ def _build_summary_fields(
     if application is not None:
         recruiter_decision = _map_app_status_to_decision(application.status)
         recruiter_notes = application.recruiter_notes
+        reviewed_at = None
         application_status: str | None = application.status
         applied_drive_id: str | None = drive.id if drive is not None else application.drive_id
         applied_drive_title: str | None = drive.title if drive is not None else None
     else:
         recruiter_decision = _normalize_recruiter_decision(candidate.recruiter_decision)
         recruiter_notes = candidate.recruiter_notes
+        reviewed_at = candidate.reviewed_at
         application_status = None
         applied_drive_id = None
         applied_drive_title = None
@@ -170,7 +172,7 @@ def _build_summary_fields(
         "claimed_skill_count": claimed_skill_count,
         "recruiter_decision": recruiter_decision,
         "recruiter_notes": recruiter_notes,
-        "reviewed_at": candidate.reviewed_at,
+        "reviewed_at": reviewed_at,
         "needs_human_review": needs_human_review,
         "audit_coverage": audit_coverage,
         "application_status": application_status,
@@ -337,14 +339,23 @@ def list_candidates(
         ).all()
         official_counts_map = {cid: int(cnt or 0) for cid, cnt in count_rows}
         if current_user.role == "recruiter":
-            session_rows = list(
-                db.scalars(
-                    select(InterviewSession).where(
-                        InterviewSession.candidate_id.in_(candidate_ids),
-                        InterviewSession.session_mode == "official",
-                    )
-                ).all()
+            session_stmt = select(InterviewSession).where(
+                InterviewSession.candidate_id.in_(candidate_ids),
+                InterviewSession.session_mode == "official",
             )
+            if cleaned_drive_id is not None:
+                session_stmt = session_stmt.where(
+                    InterviewSession.drive_id == cleaned_drive_id
+                )
+            else:
+                owned_drive_ids = select(JobDrive.id).where(
+                    JobDrive.recruiter_id == current_user.id,
+                    JobDrive.is_demo.is_(is_demo),
+                )
+                session_stmt = session_stmt.where(
+                    InterviewSession.drive_id.in_(owned_drive_ids)
+                )
+            session_rows = list(db.scalars(session_stmt).all())
             grouped_sessions: dict[str, list[InterviewSession]] = {}
             for sess in session_rows:
                 grouped_sessions.setdefault(sess.candidate_id, []).append(sess)
@@ -434,6 +445,23 @@ def get_candidate(
     }
     if current_user.role == "recruiter":
         cleaned_drive_id = (drive_id or "").strip() or None
+        if cleaned_drive_id is not None:
+            target_drive = db.scalar(
+                select(JobDrive).where(JobDrive.id == cleaned_drive_id)
+            )
+            if target_drive is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Job drive '{cleaned_drive_id}' not found",
+                )
+            if (
+                target_drive.recruiter_id != current_user.id
+                or bool(target_drive.is_demo) != bool(current_user.is_demo)
+            ):
+                raise HTTPException(
+                    status_code=403,
+                    detail="You do not have permission to access this job drive.",
+                )
         app_stmt = (
             select(JobApplication, JobDrive)
             .join(JobDrive, JobApplication.drive_id == JobDrive.id)
@@ -447,6 +475,11 @@ def get_candidate(
         if cleaned_drive_id is not None:
             app_stmt = app_stmt.where(JobDrive.id == cleaned_drive_id)
         app_pair = db.execute(app_stmt.limit(1)).first()
+        if cleaned_drive_id is not None and app_pair is None:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Candidate '{candidate.id}' has not applied to drive '{cleaned_drive_id}'.",
+            )
         if app_pair is not None:
             matched_app, matched_drive = app_pair
         resolved_drive_id = (
@@ -457,14 +490,23 @@ def get_candidate(
             recruiter_id=current_user.id,
             drive_id=resolved_drive_id,
         )
-        official_sessions = list(
-            db.scalars(
-                select(InterviewSession).where(
-                    InterviewSession.candidate_id == candidate.id,
-                    InterviewSession.session_mode == "official",
-                )
-            ).all()
+        session_stmt = select(InterviewSession).where(
+            InterviewSession.candidate_id == candidate.id,
+            InterviewSession.session_mode == "official",
         )
+        if resolved_drive_id is not None:
+            session_stmt = session_stmt.where(
+                InterviewSession.drive_id == resolved_drive_id
+            )
+        else:
+            owned_drive_ids = select(JobDrive.id).where(
+                JobDrive.recruiter_id == current_user.id,
+                JobDrive.is_demo.is_(bool(current_user.is_demo)),
+            )
+            session_stmt = session_stmt.where(
+                InterviewSession.drive_id.in_(owned_drive_ids)
+            )
+        official_sessions = list(db.scalars(session_stmt).all())
         latest_session = select_latest_official_session(
             official_sessions, preferred_drive_id=resolved_drive_id
         )

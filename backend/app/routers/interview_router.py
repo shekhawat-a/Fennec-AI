@@ -13,12 +13,20 @@ import uuid
 from collections.abc import Awaitable, Callable
 from typing import Any, Literal
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.database import SessionLocal, get_db
-from app.db_models import Candidate, InterviewLog, InterviewSession, JobDrive, User
+from app.db_models import (
+    Candidate,
+    InterviewLog,
+    InterviewSession,
+    JobApplication,
+    JobDrive,
+    User,
+)
 from app.schemas.models import (
     AuditPolicyResponse,
     EvaluationSummaryPayload,
@@ -51,6 +59,7 @@ from app.services.proctor_engine import (
 )
 from app.services.trap_engine import CandidateNotFoundError, generate_interview_question
 from app.services.voice_session import (
+    SessionTerminatedError,
     VoiceInterrogationController,
     build_candidate_evaluation_summary,
 )
@@ -100,6 +109,11 @@ def start_interview(
         )
     except CandidateNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except (TimeoutError, httpx.TimeoutException) as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="AI interview service timed out. Please try again later.",
+        ) from exc
     except Exception as exc:
         raise HTTPException(
             status_code=500, detail=f"Unable to generate interview question: {exc}"
@@ -299,6 +313,33 @@ def get_interview_history(
     flagged_count = sum(1 for log in sorted_logs if log.verdict == "FLAGGED")
     human_review_count = sum(1 for log in sorted_logs if log.verdict == "HUMAN_REVIEW")
     cleaned_drive_id = (drive_id or "").strip() or None
+    if current_user.role == "recruiter" and cleaned_drive_id is not None:
+        drive = db.scalar(select(JobDrive).where(JobDrive.id == cleaned_drive_id))
+        if drive is None:
+            raise HTTPException(
+                status_code=404, detail=f"Job drive '{cleaned_drive_id}' not found"
+            )
+        if (
+            drive.recruiter_id != current_user.id
+            or bool(drive.is_demo) != bool(current_user.is_demo)
+        ):
+            raise HTTPException(
+                status_code=403,
+                detail="You do not have permission to access this job drive.",
+            )
+        has_application = db.scalar(
+            select(JobApplication.id)
+            .where(
+                JobApplication.candidate_id == candidate.id,
+                JobApplication.drive_id == drive.id,
+            )
+            .limit(1)
+        )
+        if has_application is None:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Candidate '{candidate.id}' has not applied to drive '{drive.id}'.",
+            )
     policy = get_active_audit_policy(
         db,
         recruiter_id=(current_user.id if current_user.role == "recruiter" else None),
@@ -314,14 +355,23 @@ def get_interview_history(
     terminated_for_malpractice: bool = False
     termination_reason: str | None = None
     if current_user.role == "recruiter":
-        official_sessions = list(
-            db.scalars(
-                select(InterviewSession).where(
-                    InterviewSession.candidate_id == candidate.id,
-                    InterviewSession.session_mode == "official",
-                )
-            ).all()
+        sessions_stmt = select(InterviewSession).where(
+            InterviewSession.candidate_id == candidate.id,
+            InterviewSession.session_mode == "official",
         )
+        if cleaned_drive_id is not None:
+            sessions_stmt = sessions_stmt.where(
+                InterviewSession.drive_id == cleaned_drive_id
+            )
+        else:
+            owned_drive_ids = select(JobDrive.id).where(
+                JobDrive.recruiter_id == current_user.id,
+                JobDrive.is_demo.is_(bool(current_user.is_demo)),
+            )
+            sessions_stmt = sessions_stmt.where(
+                InterviewSession.drive_id.in_(owned_drive_ids)
+            )
+        official_sessions = list(db.scalars(sessions_stmt).all())
         latest_session = select_latest_official_session(
             official_sessions, preferred_drive_id=cleaned_drive_id
         )
@@ -852,6 +902,10 @@ async def voice_interview_ws(
                     answer_text,
                     time_expired,
                 )
+            except SessionTerminatedError as exc:
+                await safe_send({"type": "error", "code": 409, "message": str(exc)})
+                await _safe_close_ws(websocket, code=4409)
+                return True
             except Exception as exc:
                 logger.exception(
                     "Turn evaluation failed for candidate %s", candidate_id

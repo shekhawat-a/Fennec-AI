@@ -42,8 +42,8 @@ import type {
   UserPublic,
 } from "@/types/skillproof";
 
-const DEFAULT_API_URL = "http://localhost:8000";
-const DEFAULT_WS_URL = "ws://localhost:8000";
+const DEFAULT_API_URL =
+  process.env.NODE_ENV === "development" ? "http://localhost:8000" : "";
 export const AUTH_TOKEN_STORAGE_KEY = "skillproof_access_token";
 export const UNAUTHORIZED_EVENT = "skillproof:unauthorized";
 
@@ -76,15 +76,14 @@ export function clearAuthToken(): void {
 }
 
 export function getApiBaseUrl(): string {
-  return (process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_URL).replace(
-    /\/+$/,
-    ""
-  );
+  const configuredUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
+  return (configuredUrl || DEFAULT_API_URL).replace(/\/+$/, "");
 }
 
 export function getWsBaseUrl(): string {
-  if (process.env.NEXT_PUBLIC_WS_URL) {
-    return process.env.NEXT_PUBLIC_WS_URL.replace(/\/+$/, "");
+  const configuredWsUrl = process.env.NEXT_PUBLIC_WS_URL?.trim();
+  if (configuredWsUrl) {
+    return configuredWsUrl.replace(/\/+$/, "");
   }
   const apiUrl = getApiBaseUrl();
   if (apiUrl.startsWith("https://")) {
@@ -93,7 +92,11 @@ export function getWsBaseUrl(): string {
   if (apiUrl.startsWith("http://")) {
     return apiUrl.replace(/^http:\/\//, "ws://");
   }
-  return DEFAULT_WS_URL;
+  if (typeof window !== "undefined") {
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    return `${protocol}//${window.location.host}`;
+  }
+  return "";
 }
 
 export class ApiError extends Error {
@@ -232,7 +235,7 @@ function buildQuery(
 // ---------- Health & Auth ----------
 
 export function checkHealth(signal?: AbortSignal): Promise<HealthResponse> {
-  return requestJson<HealthResponse>("/health", {
+  return requestJson<HealthResponse>("/api/health", {
     method: "GET",
     cache: "no-store",
     timeoutMs: 6000,

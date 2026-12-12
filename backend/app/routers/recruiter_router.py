@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -19,15 +19,6 @@ from app.services.audit_policy import get_or_create_scoped_audit_policy
 from app.services.auth_service import assert_candidate_access, require_roles
 
 router = APIRouter()
-
-
-def _normalize_decision(value: str | None) -> RecruiterDecision:
-    cleaned = (value or "PENDING").strip().upper()
-    if cleaned == "SHORTLISTED":
-        return "SHORTLISTED"
-    if cleaned == "REJECTED":
-        return "REJECTED"
-    return "PENDING"
 
 
 def _map_decision_to_app_status(decision: RecruiterDecision) -> str:
@@ -95,16 +86,8 @@ def update_candidate_decision(
         if "notes" in payload.model_fields_set:
             app_row.recruiter_notes = payload.notes
 
-    candidate.recruiter_decision = payload.decision
-    if "notes" in payload.model_fields_set:
-        candidate.recruiter_notes = payload.notes
-    candidate.reviewed_at = (
-        None if payload.decision == "PENDING" else datetime.now(timezone.utc)
-    )
     db.commit()
-    db.refresh(candidate)
 
-    normalized = _normalize_decision(candidate.recruiter_decision)
     has_human_review = (
         db.scalar(
             select(InterviewLog.id)
@@ -119,10 +102,16 @@ def update_candidate_decision(
 
     return RecruiterDecisionResponse(
         candidate_id=candidate.id,
-        recruiter_decision=normalized,
-        recruiter_notes=candidate.recruiter_notes,
-        reviewed_at=candidate.reviewed_at,
-        needs_human_review=bool(has_human_review and normalized == "PENDING"),
+        recruiter_decision=payload.decision,
+        recruiter_notes=(
+            payload.notes
+            if "notes" in payload.model_fields_set
+            else (applications[0].recruiter_notes if applications else None)
+        ),
+        reviewed_at=None,
+        needs_human_review=bool(
+            has_human_review and payload.decision == "PENDING"
+        ),
     )
 
 
@@ -142,6 +131,24 @@ def delete_candidate(
             status_code=404, detail=f"Candidate '{candidate_id}' not found"
         )
     assert_candidate_access(candidate, current_user, db)
+
+    shared_application = db.scalar(
+        select(JobApplication.id)
+        .join(JobDrive, JobApplication.drive_id == JobDrive.id)
+        .where(
+            JobApplication.candidate_id == candidate.id,
+            or_(
+                JobDrive.recruiter_id != current_user.id,
+                JobDrive.is_demo.is_not(bool(current_user.is_demo)),
+            ),
+        )
+        .limit(1)
+    )
+    if shared_application is not None:
+        raise HTTPException(
+            status_code=403,
+            detail="This candidate is shared with another recruiter and cannot be deleted.",
+        )
 
     db.delete(candidate)
     db.commit()

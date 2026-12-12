@@ -176,7 +176,9 @@ def _resolve_github_username(
 ) -> str | None:
     if override and override.strip():
         resolved_override = _clean_github_candidate(override)
-        return resolved_override or override.strip().lstrip("@")
+        if resolved_override is None:
+            raise ValueError("Invalid GitHub username override.")
+        return resolved_override
 
     for uri in links:
         if "github.com" in uri.lower():

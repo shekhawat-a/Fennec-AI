@@ -123,7 +123,7 @@ async def upload_resume(
             detail="Invalid file type. Only .pdf resume files are accepted.",
         )
 
-    pdf_bytes = await file.read()
+    pdf_bytes = await file.read(MAX_UPLOAD_BYTES + 1)
     if not pdf_bytes:
         raise HTTPException(status_code=400, detail="Uploaded file is empty.")
     if len(pdf_bytes) > MAX_UPLOAD_BYTES:
@@ -143,6 +143,11 @@ async def upload_resume(
             filename=filename,
             github_username_override=github_username_override,
         )
+    except (TimeoutError, httpx.TimeoutException) as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="AI resume parsing timed out. Please try again later.",
+        ) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -258,6 +263,16 @@ def verify_candidate_github(
             max_repos=req.max_repos,
             client=github_client,
         )
+    except httpx.TimeoutException as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="GitHub verification timed out. Please try again later.",
+        ) from exc
+    except httpx.RequestError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="GitHub is temporarily unavailable. Please try again later.",
+        ) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except LookupError as exc:
@@ -364,7 +379,7 @@ async def _read_validated_pdf(file: UploadFile) -> bytes:
             status_code=400,
             detail="Invalid file type. Only .pdf files are accepted.",
         )
-    pdf_bytes = await file.read()
+    pdf_bytes = await file.read(MAX_UPLOAD_BYTES + 1)
     if not pdf_bytes:
         raise HTTPException(status_code=400, detail="Uploaded file is empty.")
     if len(pdf_bytes) > MAX_UPLOAD_BYTES:
@@ -393,6 +408,11 @@ async def upload_syllabus(
     pdf_bytes = await _read_validated_pdf(file)
     try:
         extraction = extract_syllabus_skills(pdf_bytes, target_role=target_role)
+    except (TimeoutError, httpx.TimeoutException) as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="AI syllabus parsing timed out. Please try again later.",
+        ) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -494,9 +514,15 @@ def ingest_job_demand(
 
     merged: dict[str, tuple[str, str, int, str]] = {}
     if clean_postings:
-        extraction = extract_job_demand_skills(
-            clean_postings, target_role=payload.target_role
-        )
+        try:
+            extraction = extract_job_demand_skills(
+                clean_postings, target_role=payload.target_role
+            )
+        except (TimeoutError, httpx.TimeoutException) as exc:
+            raise HTTPException(
+                status_code=503,
+                detail="AI job-demand extraction timed out. Please try again later.",
+            ) from exc
         parser_provider = extraction.parser_provider
         for item in extraction.skills:
             merged[item.skill_name.lower()] = (

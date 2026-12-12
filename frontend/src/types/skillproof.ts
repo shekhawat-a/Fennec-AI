@@ -13,7 +13,8 @@ export type InterviewVerdict =
 
 export interface HealthResponse {
   status: string;
-  message: string;
+  service: string;
+  db: string;
 }
 
 // ---------- Auth & Public Stats ----------

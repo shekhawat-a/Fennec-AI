@@ -169,7 +169,7 @@ export function useCameraProctor(
     ) {
       setIsCameraReady(false);
       setCameraError(
-        "Camera API is unavailable in this browser context. Use HTTPS or localhost in Chrome/Edge."
+        "Camera API is unavailable in this browser context. Use a secure browser context in Chrome/Edge."
       );
       return false;
     }
