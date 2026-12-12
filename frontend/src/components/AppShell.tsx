@@ -443,14 +443,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <BrandEmblem className="h-9 w-9 shrink-0 shadow-sm" />
               <div className="flex items-baseline gap-1.5">
                 <span
-                  className={`font-display text-xl font-extrabold tracking-tight ${
+                  className={`font-display text-xl font-semibold tracking-[-0.03em] ${
                     isObsidianHeader ? "text-white" : "text-primary"
                   }`}
                 >
                   SkillProof
                 </span>
                 <span
-                  className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
                     isObsidianHeader
                       ? "border border-[#A78BFA]/30 bg-[#6D28D9]/25 text-[#DDD6FE]"
                       : "bg-purple/10 text-purple"
@@ -537,7 +537,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       {user.full_name}
                     </span>
                     <span
-                      className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${
+                      className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${
                         ROLE_BADGE_CLASS[user.role]
                       }`}
                     >
@@ -672,7 +672,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="flex items-center justify-between border-b border-white/[0.10] pb-4">
                 <div className="flex items-center gap-2">
                   <BrandEmblem className="h-7 w-7" />
-                  <span className="font-display text-lg font-extrabold text-white">
+                  <span className="font-display text-lg font-semibold tracking-[-0.02em] text-white">
                     SkillProof
                   </span>
                 </div>
@@ -734,7 +734,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             <div className="truncate text-xs font-semibold text-white">
                               {user.full_name}
                             </div>
-                            <div className="truncate font-mono text-[10px] text-[#B8B0C8]">
+                            <div className="truncate text-[10px] text-[#B8B0C8]">
                               {user.email}
                             </div>
                           </div>
@@ -742,7 +742,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <div className="mt-2.5 flex items-center justify-between">
                           <span className="text-[11px] text-[#B8B0C8]">Role Scope</span>
                           <span
-                            className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${
+                            className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${
                               ROLE_BADGE_CLASS[user.role]
                             }`}
                           >

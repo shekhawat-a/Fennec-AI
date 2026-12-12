@@ -97,10 +97,10 @@ html.dark {
   --color-obsidian-surface: var(--bg-obsidian-surface);
   --color-border-obsidian: var(--border-obsidian);
 
-  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+  --font-display: var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+  --font-serif: var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -110,6 +110,9 @@ html.dark {
 html {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   scroll-behavior: smooth;
   overflow-x: clip;
 }
@@ -117,9 +120,10 @@ html {
 body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.6;
+  letter-spacing: -0.011em;
   overflow-x: clip;
   transition:
     background-color 150ms ease,
@@ -150,7 +154,17 @@ body {
 }
 
 .font-editorial {
-  font-family: var(--font-editorial), Georgia, "Times New Roman", serif;
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: -0.038em;
+  line-height: 1.06;
+}
+
+h2,
+h3 {
+  font-weight: 600;
+  letter-spacing: -0.028em;
 }
 
 .bg-obsidian-crown {

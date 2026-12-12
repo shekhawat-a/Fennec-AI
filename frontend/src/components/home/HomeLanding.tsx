@@ -275,7 +275,7 @@ function EyebrowKicker({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] ${
+      className={`inline-flex items-center gap-2 font-sans text-[13px] font-medium tracking-[-0.01em] ${
         tone === "dark" ? "text-[#C4B5FD]" : "text-[#6D28D9]"
       }`}
     >
@@ -422,7 +422,7 @@ function PillarMockup({
               <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-emerald-400" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
             </span>
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-white">
+            <span className="font-sans text-sm font-medium tracking-[-0.01em] text-white">
               Voice Arena · Gemini Live
             </span>
           </div>
@@ -540,8 +540,8 @@ function PillarMockup({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-4">
           <div className="flex items-center gap-2">
             <GitBranch className="h-4 w-4 text-[#A78BFA]" />
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-white">
-              GITHUB COMMIT PROOFING · 3D TELEMETRY
+            <span className="font-sans text-sm font-medium tracking-[-0.01em] text-white">
+              GitHub Commit Proofing · 3D Telemetry
             </span>
           </div>
           <span className="rounded-md border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
@@ -658,8 +658,8 @@ function PillarMockup({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-4">
         <div className="flex items-center gap-2">
           <GraduationCap className="h-4 w-4 text-[#FF7139]" />
-          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-white">
-            CURRICULUM-GAP MATRIX · 3D COHORT VIEW
+          <span className="font-sans text-sm font-medium tracking-[-0.01em] text-white">
+            Curriculum-Gap Matrix · 3D Cohort View
           </span>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-400/30 bg-amber-500/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-amber-300">
@@ -825,7 +825,7 @@ export function HomeLanding() {
         <p className="font-display text-lg font-bold text-primary">
           Opening your workspace...
         </p>
-        <p className="font-mono text-xs uppercase tracking-[0.08em] text-muted">
+        <p className="text-xs font-medium text-muted">
           Redirecting to {defaultRouteForRole(user.role)}
         </p>
       </div>
@@ -863,14 +863,14 @@ export function HomeLanding() {
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           className="relative z-20 mx-auto flex w-full max-w-[1720px] flex-1 flex-col items-center justify-center px-4 py-20 text-center sm:px-6 lg:px-10 xl:px-12"
         >
-          <div className="inline-flex items-center gap-2 rounded-md border border-white/[0.12] bg-white/[0.04] px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#DDD6FE] backdrop-blur-sm">
+          <div className="inline-flex items-center gap-2 rounded-md border border-white/[0.12] bg-white/[0.04] px-3.5 py-1.5 font-sans text-[13px] font-medium tracking-[-0.01em] text-[#DDD6FE] backdrop-blur-sm">
             <span className="h-2 w-2 shrink-0 bg-[#FF5C1C]" aria-hidden="true" />
-            <span>SKILLS &amp; PROOF INTELLIGENCE</span>
+            <span>Skills &amp; Proof Intelligence</span>
           </div>
 
-          <h1 className="mt-7 max-w-4xl font-editorial text-5xl font-medium leading-[1.06] tracking-tight text-white sm:text-6xl lg:text-[68px]">
+          <h1 className="mt-7 max-w-4xl font-editorial text-5xl text-white sm:text-6xl lg:text-[68px]">
             Hire and verify for{" "}
-            <span className="bg-gradient-to-r from-[#FF7139] via-[#FF9A62] to-[#C4B5FD] bg-clip-text italic text-transparent">
+            <span className="bg-gradient-to-r from-[#FF7139] via-[#FF9A62] to-[#C4B5FD] bg-clip-text text-transparent">
               real skills
             </span>
             , not just resumes.
@@ -947,7 +947,7 @@ export function HomeLanding() {
                   ? "Play background 3D verification lattice"
                   : "Pause background 3D verification lattice"
               }
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#0F0B16] px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#C8C0D8] transition-colors hover:border-white/[0.22] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#0F0B16] px-3 py-1.5 text-xs font-medium text-[#C8C0D8] transition-colors hover:border-white/[0.22] hover:text-white"
             >
               {heroPaused ? (
                 <>
@@ -975,10 +975,10 @@ export function HomeLanding() {
         <div className="mx-auto w-full max-w-[1720px] px-4 sm:px-6 lg:px-10 xl:px-12">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <EyebrowKicker label="THE PROOF LAYER EXPLAINED" tone="light" />
+              <EyebrowKicker label="The Proof Layer Explained" tone="light" />
               <h2
                 id="platform-heading"
-                className="mt-3 max-w-2xl font-editorial text-4xl font-medium leading-[1.12] tracking-tight text-[#1A1423] sm:text-5xl"
+                className="mt-3 max-w-2xl font-editorial text-4xl text-[#1A1423] sm:text-5xl"
               >
                 Two Verifications, One Defensible View of Talent
               </h2>
@@ -1000,15 +1000,15 @@ export function HomeLanding() {
             <div className="flex flex-col justify-between rounded-xl border border-[#E8E2F4] bg-white p-8 shadow-sm">
               <div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D28D9]">
-                    01 — GITHUB PROVENANCE INTELLIGENCE
+                  <span className="font-sans text-[13px] font-medium tracking-[-0.01em] text-[#6D28D9]">
+                    01 — GitHub Provenance Intelligence
                   </span>
                   <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E8E2F4] bg-[#F9F7FD] text-[#6D28D9]">
                     <GitBranch className="h-4 w-4" strokeWidth={2} />
                   </span>
                 </div>
 
-                <h3 className="mt-4 font-display text-2xl font-bold tracking-tight text-[#1A1423]">
+                <h3 className="mt-4 font-display text-2xl font-semibold tracking-[-0.03em] text-[#1A1423]">
                   Commit-diff auditing &amp; 3D proof topology
                 </h3>
 
@@ -1029,15 +1029,15 @@ export function HomeLanding() {
             <div className="flex flex-col justify-between rounded-xl border border-[#E8E2F4] bg-white p-8 shadow-sm">
               <div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#FF5C1C]">
-                    02 — LIVE VOICE &amp; CAMERA INTERROGATION
+                  <span className="font-sans text-[13px] font-medium tracking-[-0.01em] text-[#FF5C1C]">
+                    02 — Live Voice &amp; Camera Interrogation
                   </span>
                   <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E8E2F4] bg-[#F9F7FD] text-[#FF5C1C]">
                     <Mic className="h-4 w-4" strokeWidth={2} />
                   </span>
                 </div>
 
-                <h3 className="mt-4 font-display text-2xl font-bold tracking-tight text-[#1A1423]">
+                <h3 className="mt-4 font-display text-2xl font-semibold tracking-[-0.03em] text-[#1A1423]">
                   Recruiter-governed adaptive voice &amp; trap detection
                 </h3>
 
@@ -1067,10 +1067,10 @@ export function HomeLanding() {
         <div className="mx-auto w-full max-w-[1720px] px-4 sm:px-6 lg:px-10 xl:px-12">
           <div className="flex flex-col justify-between gap-4 border-b border-white/[0.08] pb-6 sm:flex-row sm:items-end">
             <div>
-              <EyebrowKicker label="LIVE PLATFORM TELEMETRY" tone="dark" />
+              <EyebrowKicker label="Live Platform Telemetry" tone="dark" />
               <h2
                 id="telemetry-heading"
-                className="mt-2.5 font-editorial text-3xl font-medium leading-[1.12] tracking-tight text-white sm:text-4xl lg:text-[44px]"
+                className="mt-2.5 font-editorial text-3xl text-white sm:text-4xl lg:text-[44px]"
               >
                 Verified engineering intelligence at executive scale
               </h2>
@@ -1092,7 +1092,7 @@ export function HomeLanding() {
 
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <div className="rounded-xl border border-[#261E38] bg-[#0F0B16] p-5 transition-colors hover:border-white/[0.22]">
-              <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#9D91B8]">
+              <div className="text-[13px] font-medium tracking-[-0.01em] text-[#9D91B8]">
                 Candidates Verified
               </div>
               <div className="mt-2 font-mono text-3xl font-bold text-[#FF5C1C] tabular-nums">
@@ -1110,7 +1110,7 @@ export function HomeLanding() {
             </div>
 
             <div className="rounded-xl border border-[#261E38] bg-[#0F0B16] p-5 transition-colors hover:border-white/[0.22]">
-              <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#9D91B8]">
+              <div className="text-[13px] font-medium tracking-[-0.01em] text-[#9D91B8]">
                 Industry Benchmarks
               </div>
               <div className="mt-2 font-mono text-3xl font-bold text-white tabular-nums">
@@ -1128,7 +1128,7 @@ export function HomeLanding() {
             </div>
 
             <div className="rounded-xl border border-[#261E38] bg-[#0F0B16] p-5 transition-colors hover:border-white/[0.22]">
-              <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#9D91B8]">
+              <div className="text-[13px] font-medium tracking-[-0.01em] text-[#9D91B8]">
                 Commit-Backed Proofs
               </div>
               <div className="mt-2 font-mono text-3xl font-bold text-emerald-400 tabular-nums">
@@ -1146,7 +1146,7 @@ export function HomeLanding() {
             </div>
 
             <div className="rounded-xl border border-[#261E38] bg-[#0F0B16] p-5 transition-colors hover:border-white/[0.22]">
-              <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#9D91B8]">
+              <div className="text-[13px] font-medium tracking-[-0.01em] text-[#9D91B8]">
                 Proof Precision
               </div>
               <div className="mt-2 font-mono text-3xl font-bold text-white tabular-nums">
@@ -1158,7 +1158,7 @@ export function HomeLanding() {
             </div>
 
             <div className="rounded-xl border border-[#261E38] bg-[#0F0B16] p-5 transition-colors hover:border-white/[0.22]">
-              <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#9D91B8]">
+              <div className="text-[13px] font-medium tracking-[-0.01em] text-[#9D91B8]">
                 Live Voice Audits
               </div>
               <div className="mt-2 flex items-baseline gap-2">
@@ -1241,13 +1241,13 @@ export function HomeLanding() {
 
         <div className="relative z-10 mx-auto w-full max-w-[1720px] px-4 sm:px-6 lg:px-10 xl:px-12">
           <div className="mx-auto max-w-3xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#E4DCF5] bg-white px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6D28D9] shadow-2xs">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#E4DCF5] bg-white px-3.5 py-1 font-sans text-[13px] font-medium tracking-[-0.01em] text-[#6D28D9] shadow-2xs">
               <span className="h-2 w-2 shrink-0 bg-[#FF5C1C]" aria-hidden="true" />
-              <span>HOW WE&apos;RE DIFFERENT</span>
+              <span>How We&apos;re Different</span>
             </span>
             <h2
               id="why-skillproof-heading"
-              className="mt-4 font-editorial text-4xl font-medium leading-[1.12] tracking-tight text-[#1A1423] sm:text-5xl"
+              className="mt-4 font-editorial text-4xl text-[#1A1423] sm:text-5xl"
             >
               Built for verified proof, not keyword theater.
             </h2>
@@ -1280,10 +1280,10 @@ export function HomeLanding() {
       >
         <div className="mx-auto w-full max-w-[1720px] px-4 sm:px-6 lg:px-10 xl:px-12">
           <div className="max-w-3xl">
-            <EyebrowKicker label="INTERACTIVE PLATFORM SHOWCASE" tone="light" />
+            <EyebrowKicker label="Interactive Platform Showcase" tone="light" />
             <h2
               id="how-it-works-heading"
-              className="mt-3 font-editorial text-3xl font-medium leading-[1.12] tracking-tight text-[#1A1423] sm:text-4xl lg:text-[44px]"
+              className="mt-3 font-editorial text-3xl text-[#1A1423] sm:text-4xl lg:text-[44px]"
             >
               One platform for live voice audits, 3D proof graphs, and
               curriculum alignment
@@ -1355,7 +1355,7 @@ export function HomeLanding() {
                           className="overflow-hidden"
                         >
                           <div className="border-t border-[#E8E2F4] px-5 pb-5 pt-4">
-                            <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#6D28D9]">
+                            <div className="text-[13px] font-medium tracking-[-0.01em] text-[#6D28D9]">
                               {tab.eyebrow}
                             </div>
                             <p className="mt-2 text-[15.5px] font-medium leading-relaxed text-[#1A1423]">
@@ -1433,10 +1433,10 @@ export function HomeLanding() {
           <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
             {/* Left 4 Columns: Eyebrow, Editorial Headline & Subcopy */}
             <div className="lg:col-span-4">
-              <EyebrowKicker label="PROTOCOL SPECIFICATION" tone="dark" />
+              <EyebrowKicker label="Protocol Specification" tone="dark" />
               <h2
                 id="faq-heading"
-                className="mt-3 font-editorial text-4xl font-medium leading-[1.12] tracking-tight text-white sm:text-5xl"
+                className="mt-3 font-editorial text-4xl text-white sm:text-5xl"
               >
                 Frequently asked questions
               </h2>
@@ -1444,8 +1444,8 @@ export function HomeLanding() {
                 Guarantees behind zero-upload AI proctoring, multi-tenant Hiring
                 Drives, commit proofs, and isolated demo sandboxes.
               </p>
-              <div className="mt-6 inline-flex items-center rounded-md border border-white/[0.12] bg-[#0F0B16] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#C4B5FD]">
-                {PROTOCOL_FAQS.length} CORE GUARANTEES
+              <div className="mt-6 inline-flex items-center rounded-md border border-white/[0.12] bg-[#0F0B16] px-3 py-1.5 text-[13px] font-medium tracking-[-0.01em] text-[#C4B5FD]">
+                {PROTOCOL_FAQS.length} Core Guarantees
               </div>
             </div>
 
@@ -1521,10 +1521,10 @@ export function HomeLanding() {
         <div className="mx-auto w-full max-w-[1720px] px-4 sm:px-6 lg:px-10 xl:px-12">
           <div className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
-              <EyebrowKicker label="READY TO VERIFY REAL TALENT" tone="light" />
+              <EyebrowKicker label="Ready to Verify Real Talent" tone="light" />
               <h2
                 id="cta-heading"
-                className="mt-3 font-editorial text-4xl font-medium leading-[1.1] tracking-tight text-[#1A1423] sm:text-5xl"
+                className="mt-3 font-editorial text-4xl text-[#1A1423] sm:text-5xl"
               >
                 One source of truth for verified engineering skills.
               </h2>
@@ -1566,7 +1566,7 @@ export function HomeLanding() {
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#6D28D9] to-[#FF5C1C] text-white shadow-xs">
                     <ShieldCheck className="h-4 w-4" strokeWidth={2} />
                   </span>
-                  <span className="font-display text-lg font-extrabold text-white">
+                  <span className="font-display text-lg font-semibold text-white">
                     SkillProof AI
                   </span>
                 </div>
@@ -1577,7 +1577,7 @@ export function HomeLanding() {
               </div>
 
               <div className="space-y-3">
-                <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9D91B8]">
+                <div className="text-[13px] font-medium tracking-[-0.01em] text-[#9D91B8]">
                   Platform
                 </div>
                 <ul className="space-y-2 text-sm font-medium text-[#C8C0D8]">
@@ -1600,7 +1600,7 @@ export function HomeLanding() {
               </div>
 
               <div className="space-y-3">
-                <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9D91B8]">
+                <div className="text-[13px] font-medium tracking-[-0.01em] text-[#9D91B8]">
                   Role Portals
                 </div>
                 <ul className="space-y-2 text-sm font-medium text-[#C8C0D8]">
@@ -1632,7 +1632,7 @@ export function HomeLanding() {
               </div>
 
               <div className="space-y-3">
-                <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9D91B8]">
+                <div className="text-[13px] font-medium tracking-[-0.01em] text-[#9D91B8]">
                   Security &amp; Access
                 </div>
                 <ul className="space-y-2 text-sm font-medium text-[#C8C0D8]">
@@ -1653,7 +1653,7 @@ export function HomeLanding() {
               </div>
             </div>
 
-            <div className="mt-10 flex flex-col gap-2 border-t border-white/[0.08] pt-6 font-mono text-[11px] text-[#9D91B8] sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-10 flex flex-col gap-2 border-t border-white/[0.08] pt-6 text-xs text-[#9D91B8] sm:flex-row sm:items-center sm:justify-between">
               <span>
                 © 2026 SKILLPROOF AI · ENTERPRISE SKILLS INTELLIGENCE
               </span>

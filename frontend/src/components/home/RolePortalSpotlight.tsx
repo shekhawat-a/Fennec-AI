@@ -670,13 +670,13 @@ export function RolePortalSpotlight() {
       {/* Section Header & Role Switcher Bar */}
       <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
         <div>
-          <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#C4B5FD]">
+          <span className="inline-flex items-center gap-2 font-sans text-[13px] font-medium tracking-[-0.01em] text-[#C4B5FD]">
             <span className="h-2 w-2 shrink-0 bg-[#FF5C1C]" aria-hidden="true" />
-            <span>ROLE-ISOLATED WORKSPACES</span>
+            <span>Role-Isolated Workspaces</span>
           </span>
           <h2
             id="roles-heading"
-            className="mt-3 font-editorial text-4xl font-medium leading-[1.12] tracking-tight text-white sm:text-5xl"
+            className="mt-3 font-editorial text-4xl text-white sm:text-5xl"
           >
             Look Beyond the Resume
           </h2>
@@ -798,7 +798,7 @@ export function RolePortalSpotlight() {
 
             {/* Minimal Top-Corner Badges */}
             <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-5 pt-5 sm:px-8 sm:pt-7">
-              <span className="inline-flex items-center gap-2 rounded-lg border border-white/[0.14] bg-[#0F0B16]/75 px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-white backdrop-blur-md">
+              <span className="inline-flex items-center gap-2 rounded-lg border border-white/[0.14] bg-[#0F0B16]/75 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md">
                 <ActiveIcon
                   className="h-3.5 w-3.5 text-[#FF7139]"
                   strokeWidth={2}
@@ -807,7 +807,7 @@ export function RolePortalSpotlight() {
                   {activeSlide.tabNumber} · {activeSlide.title} PORTAL
                 </span>
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.14] bg-[#0F0B16]/75 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#DDD6FE] backdrop-blur-md">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.14] bg-[#0F0B16]/75 px-3 py-1.5 text-xs font-medium text-[#DDD6FE] backdrop-blur-md">
                 <Lock className="h-3 w-3 text-[#FF7139]" strokeWidth={2} />
                 <span>{activeSlide.rbacBadge}</span>
               </span>
@@ -816,7 +816,7 @@ export function RolePortalSpotlight() {
             {/* Bottom-Left Executive Intro + Action Row + Slide Progress Dots */}
             <div className="relative z-10 flex flex-col justify-between gap-6 px-5 pb-6 pt-28 sm:px-8 sm:pb-8 lg:flex-row lg:items-end">
               <div className="max-w-2xl">
-                <h3 className="font-editorial text-3xl font-medium leading-[1.12] tracking-tight text-white sm:text-4xl lg:text-[42px]">
+                <h3 className="font-editorial text-3xl text-white sm:text-4xl lg:text-[42px]">
                   {activeSlide.editorialHeadline}
                 </h3>
                 <p className="mt-3 max-w-xl text-[15.5px] leading-relaxed text-[#E2DCF0] sm:text-[17px]">
@@ -916,10 +916,10 @@ export function RolePortalSpotlight() {
               {/* Heading + Apple-Style Rounded-Full Scope Pill Switcher */}
               <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
                 <div className="max-w-2xl">
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#C4B5FD]">
-                    WHAT MATTERS · PROOF BENCHMARKS
+                  <span className="font-sans text-[13px] font-medium tracking-[-0.01em] text-[#C4B5FD]">
+                    What Matters · Proof Benchmarks
                   </span>
-                  <h4 className="mt-2 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                  <h4 className="mt-2 font-display text-2xl font-semibold tracking-[-0.03em] text-white sm:text-3xl">
                     {activeSlide.benchmarkHeading}
                   </h4>
                 </div>

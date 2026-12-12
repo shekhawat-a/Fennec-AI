@@ -35,7 +35,7 @@ interface OrbitalFeature {
 const ORBITAL_FEATURES: OrbitalFeature[] = [
   {
     num: "01",
-    eyebrow: "ON-DEVICE VISION",
+    eyebrow: "On-Device Vision",
     title: "On-Device AI Proctoring",
     accentColor: "#10B981",
     glowRgba: "rgba(16, 185, 129, 0.14)",
@@ -45,7 +45,7 @@ const ORBITAL_FEATURES: OrbitalFeature[] = [
   },
   {
     num: "02",
-    eyebrow: "ENFORCEMENT ENGINE",
+    eyebrow: "Enforcement Engine",
     title: "3-Strike Auto-Termination",
     accentColor: "#FF5C1C",
     glowRgba: "rgba(255, 92, 28, 0.14)",
@@ -55,7 +55,7 @@ const ORBITAL_FEATURES: OrbitalFeature[] = [
   },
   {
     num: "03",
-    eyebrow: "COMMIT INTELLIGENCE",
+    eyebrow: "Commit Intelligence",
     title: "3D Commit Proof Graph",
     accentColor: "#8B5CF6",
     glowRgba: "rgba(139, 92, 246, 0.16)",
@@ -65,7 +65,7 @@ const ORBITAL_FEATURES: OrbitalFeature[] = [
   },
   {
     num: "04",
-    eyebrow: "VOICE PROBING",
+    eyebrow: "Voice Probing",
     title: "Double-Down Voice Traps",
     accentColor: "#F59E0B",
     glowRgba: "rgba(245, 158, 11, 0.14)",
@@ -75,7 +75,7 @@ const ORBITAL_FEATURES: OrbitalFeature[] = [
   },
   {
     num: "05",
-    eyebrow: "MULTI-TENANT ISOLATION",
+    eyebrow: "Multi-Tenant Isolation",
     title: "Multi-Tenant Hiring Drives",
     accentColor: "#34D399",
     glowRgba: "rgba(52, 211, 153, 0.14)",
@@ -340,7 +340,7 @@ function CardFaces({
 
         {/* Top Borderless Eyebrow + Title */}
         <div className="relative z-10">
-          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em]">
+          <div className="flex items-center gap-2 font-sans text-[13px] font-medium tracking-[-0.01em]">
             <span
               style={{ color: feature.accentColor }}
               className="font-semibold"
@@ -397,7 +397,7 @@ function CardFaces({
         className="absolute inset-0 flex flex-col items-center justify-between overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0A0613] p-6 text-white shadow-[0_32px_70px_-16px_rgba(15,10,30,0.38)]"
       >
         <div className="flex w-full items-center justify-between">
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/35">
+          <span className="font-sans text-xs font-medium tracking-[-0.01em] text-white/35">
             {feature.eyebrow}
           </span>
           <span
@@ -411,7 +411,7 @@ function CardFaces({
           {feature.num}
         </span>
 
-        <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-white/45">
+        <div className="font-sans text-[13px] font-medium tracking-[-0.01em] text-white/45">
           SKILLPROOF AI
         </div>
       </div>
