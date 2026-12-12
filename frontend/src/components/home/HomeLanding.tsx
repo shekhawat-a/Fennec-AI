@@ -29,7 +29,7 @@ import { RolePortalSpotlight } from "@/components/home/RolePortalSpotlight";
 import { IsometricBarChart3D } from "@/components/home/IsometricBarChart3D";
 import { DifferentiatorBento3D } from "@/components/home/DifferentiatorBento3D";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { getPublicStats } from "@/lib/api";
+import { checkHealth, getPublicStats } from "@/lib/api";
 import type { PublicStatsResponse } from "@/types/skillproof";
 
 const VerificationLattice3D = dynamic(
@@ -763,6 +763,12 @@ export function HomeLanding() {
   const [statsError, setStatsError] = React.useState<string | null>(null);
   const [activePillar, setActivePillar] = React.useState<PillarTabId>("voice");
   const [openFaqId, setOpenFaqId] = React.useState<string>("webcam-privacy");
+
+  React.useEffect(() => {
+    const controller = new AbortController();
+    void checkHealth(controller.signal).catch(() => {});
+    return () => controller.abort();
+  }, []);
 
   React.useEffect(() => {
     if (!authLoading && user) {
