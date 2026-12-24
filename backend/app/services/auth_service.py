@@ -33,8 +33,29 @@ _bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def _get_jwt_secret() -> str:
+    """Return the JWT signing secret.
+
+    The hard-coded fallback exists only so local development works with zero
+    setup. In production (a PostgreSQL DATABASE_URL is configured, or
+    ENVIRONMENT=production) a missing JWT_SECRET is a startup-time error
+    instead of silently signing tokens with a publicly known secret.
+    """
     secret = os.getenv("JWT_SECRET", "").strip()
-    return secret if secret else _DEV_JWT_FALLBACK
+    if secret:
+        return secret
+    database_url = (
+        os.getenv("DATABASE_URL") or os.getenv("DATABASE_URL_POOLED") or ""
+    ).strip()
+    environment = os.getenv("ENVIRONMENT", "").strip().lower()
+    if database_url.startswith(("postgres://", "postgresql://")) or environment in (
+        "production",
+        "prod",
+    ):
+        raise RuntimeError(
+            "JWT_SECRET must be set in production; refusing to sign tokens "
+            "with the local-development fallback secret."
+        )
+    return _DEV_JWT_FALLBACK
 
 
 def hash_password(password: str) -> str:
