@@ -166,12 +166,25 @@ def _build_headers() -> dict[str, str]:
 
 
 def create_http_client() -> httpx.Client:
-    """Create a configured httpx.Client with 15s timeout and GitHub headers."""
-    return httpx.Client(
-        timeout=15.0,
-        headers=_build_headers(),
-        follow_redirects=True,
-    )
+    """Create a configured httpx.Client with 15s timeout and GitHub headers.
+
+    Falls back to ignoring proxy environment variables if they are malformed
+    (httpx raises InvalidURL for some NO_PROXY values), so a bad proxy config
+    cannot turn GitHub verification into an unhandled 500.
+    """
+    try:
+        return httpx.Client(
+            timeout=15.0,
+            headers=_build_headers(),
+            follow_redirects=True,
+        )
+    except httpx.InvalidURL:
+        return httpx.Client(
+            timeout=15.0,
+            headers=_build_headers(),
+            follow_redirects=True,
+            trust_env=False,
+        )
 
 
 def _github_get(

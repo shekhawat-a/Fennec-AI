@@ -1,18 +1,29 @@
-fastapi
-uvicorn
-pydantic
-pandas
-numpy
-scikit-learn
-google-genai
-groq
-python-dotenv
-sqlalchemy
-psycopg2-binary
-httpx
-pymupdf
-python-multipart
-websockets
-PyJWT
-edge-tts>=7.3.1
+# Runtime dependencies (compatible-release pins; verified on Python 3.12).
+# Web framework & server
+fastapi~=0.168.4
+uvicorn~=0.58.0
+websockets~=17.4
+python-multipart~=0.0.37
+pydantic~=2.14.4
 
+# Database
+sqlalchemy~=2.1.10
+psycopg2-binary~=2.9.13
+
+# Auth & config
+PyJWT~=2.15.1
+python-dotenv~=1.2.4
+
+# HTTP & PDF ingestion
+httpx~=0.29.0
+pymupdf~=2.3
+
+# AI providers & voice
+google-genai~=3.12.0
+groq~=1.7.0
+edge-tts~=7.4.2
+
+# Data / scoring
+pandas~=3.1.2
+numpy~=2.5.5
+scikit-learn~=1.10.0

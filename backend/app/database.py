@@ -249,9 +249,16 @@ def init_db() -> None:
             )
             db.commit()
 
-        from app.services.demo_seed import seed_demo_sandbox
+        # Demo sandbox accounts are seeded by default so the public demo
+        # works out of the box; set SEED_DEMO_SANDBOX=false to disable.
+        if os.getenv("SEED_DEMO_SANDBOX", "true").strip().lower() not in (
+            "false",
+            "0",
+            "no",
+        ):
+            from app.services.demo_seed import seed_demo_sandbox
 
-        seed_demo_sandbox(db)
+            seed_demo_sandbox(db)
 
 
 def get_db() -> Generator[Session, None, None]:
